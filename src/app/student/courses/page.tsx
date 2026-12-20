@@ -13,11 +13,13 @@ export default async function StudentCoursesPage({ searchParams }: PageProps<"/s
   const { error } = await searchParams;
   const supabase = await createClient();
 
-  const [{ data: courses }, { data: counts }, { data: mine }] = await Promise.all([
+  const [{ data: courses }, { data: counts }, { data: mine }, { data: pendingOrders }] = await Promise.all([
     supabase.from("courses").select("*").eq("published", true).order("created_at").returns<Course[]>(),
     supabase.rpc("course_lesson_counts"),
     supabase.from("enrollments").select("course_id").eq("student_id", profile.id),
+    supabase.from("orders").select("course_id").eq("status", "pending"),
   ]);
+  const awaiting = new Set((pendingOrders ?? []).map((o) => o.course_id));
   const lessonCount = new Map<string, number>(((counts ?? []) as { course_id: string; lessons: number }[]).map((c) => [c.course_id, c.lessons]));
   const enrolled = new Set((mine ?? []).map((e) => e.course_id));
   const sorted = [...(courses ?? [])].sort((a, b) => Number(enrolled.has(b.id)) - Number(enrolled.has(a.id)));
@@ -50,8 +52,14 @@ export default async function StudentCoursesPage({ searchParams }: PageProps<"/s
                     <input type="hidden" name="course_id" value={c.id} />
                     <button className="btn min-h-11">Join for free</button>
                   </form>
+                ) : awaiting.has(c.id) ? (
+                  <Link href="/student/payments" className="link text-sm">
+                    Payment waiting for Tila
+                  </Link>
                 ) : (
-                  <span className="text-sm text-muted">Online payment is coming soon. Ask Tila to enroll you.</span>
+                  <Link href={`/student/courses/${c.id}/buy`} className="btn min-h-11">
+                    Buy for {formatPrice(c)}
+                  </Link>
                 )}
               </li>
             );

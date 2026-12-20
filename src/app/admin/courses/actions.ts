@@ -54,6 +54,15 @@ export async function updateCourse(_: FormState, formData: FormData): Promise<Fo
 export async function deleteCourse(formData: FormData) {
   const supabase = await adminClient();
   const id = String(formData.get("id"));
+
+  // Paid orders are kept as records, so a sold course is unpublished instead of deleted.
+  const { count: orders } = await supabase.from("orders").select("id", { count: "exact", head: true }).eq("course_id", id);
+  if (orders) {
+    await supabase.from("courses").update({ published: false }).eq("id", id);
+    revalidatePath("/admin/courses");
+    redirect("/admin/courses?notice=unpublished");
+  }
+
   const { data: files } = await supabase.from("materials").select("file_path").eq("course_id", id);
   if (files?.length) await supabase.storage.from("materials").remove(files.map((f) => f.file_path));
   await supabase.from("courses").delete().eq("id", id);

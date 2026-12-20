@@ -152,7 +152,7 @@ export default async function AdminCoursePage({ params }: PageProps<"/admin/cour
       <section className="border-t border-rule pt-8">
         <form action={deleteCourse}>
           <input type="hidden" name="id" value={id} />
-          <button className="link text-sm text-danger">Delete this course and its files</button>
+          <button className="link text-sm text-danger">Delete this course and its files (unpublishes it if anyone has paid)</button>
         </form>
       </section>
     </div>

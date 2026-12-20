@@ -13,7 +13,7 @@ export default async function AdminHome() {
   const supabase = await createClient();
   const now = new Date().toISOString();
 
-  const [{ data: next }, { count: upcoming }, { count: students }, { count: rules }, { data: settings }] =
+  const [{ data: next }, { count: upcoming }, { count: students }, { count: rules }, { data: settings }, { count: waiting }] =
     await Promise.all([
       supabase
         .from("bookings")
@@ -27,6 +27,7 @@ export default async function AdminHome() {
       supabase.from("profiles").select("id", { count: "exact", head: true }).eq("role", "student"),
       supabase.from("availability_rules").select("id", { count: "exact", head: true }),
       supabase.from("teacher_settings").select("timezone, meeting_url").single<{ timezone: string; meeting_url: string | null }>(),
+      supabase.from("orders").select("id", { count: "exact", head: true }).eq("status", "pending"),
     ]);
   const tz = settings?.timezone ?? "UTC";
 
@@ -37,6 +38,18 @@ export default async function AdminHome() {
         {upcoming ?? 0} upcoming {upcoming === 1 ? "class" : "classes"} and {students ?? 0}{" "}
         {students === 1 ? "student" : "students"}.
       </p>
+
+      {!!waiting && (
+        <div className="stock mt-8 max-w-2xl p-8">
+          <p className="font-display text-xl text-ink">
+            {waiting} {waiting === 1 ? "payment is" : "payments are"} waiting for you
+          </p>
+          <p className="mt-2 text-ink-2">Check the reference in your account, then confirm to open the course.</p>
+          <Link href="/admin/payments" className="btn mt-6">
+            Review payments
+          </Link>
+        </div>
+      )}
 
       {(!rules || !settings?.meeting_url) && (
         <div className="stock mt-8 max-w-2xl p-8">

@@ -7,9 +7,10 @@ import { createClient } from "@/lib/supabase/server";
 
 export const instant = false;
 
-export default async function AdminCoursesPage() {
+export default async function AdminCoursesPage({ searchParams }: PageProps<"/admin/courses">) {
   await connection();
   await requireProfile("admin");
+  const { notice } = await searchParams;
   const supabase = await createClient();
   const [{ data: courses }, { data: counts }, { data: enrolled }] = await Promise.all([
     supabase.from("courses").select("*").order("created_at", { ascending: false }).returns<Course[]>(),
@@ -25,6 +26,11 @@ export default async function AdminCoursesPage() {
       <header>
         <h1 className="font-display text-4xl font-light text-ink">Courses</h1>
         <p className="mt-2 text-muted">Recorded lessons and materials students can come back to.</p>
+        {notice === "unpublished" && (
+          <p role="status" className="mt-4 text-ink">
+            Students have paid for that course, so it was unpublished instead of deleted. Their access stays.
+          </p>
+        )}
       </header>
 
       <div className="stock p-8">
