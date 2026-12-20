@@ -26,7 +26,9 @@ export function AppShell({
               </Link>
             ))}
           </nav>
-          <span className="hidden text-sm text-ink-muted sm:inline">{profile.full_name}</span>
+          <Link href="/account" className="max-w-32 truncate text-sm text-ink-muted hover:text-ink">
+            {profile.full_name ?? "Account"}
+          </Link>
           <form action="/auth/signout" method="post">
             <button className="text-sm text-ink-muted hover:text-ink">Sign out</button>
           </form>
