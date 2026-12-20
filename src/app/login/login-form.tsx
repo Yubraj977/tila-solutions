@@ -1,20 +1,31 @@
 "use client";
 
-import { useActionState, useState } from "react";
-import { signIn, signUp, type AuthState } from "./actions";
+import Link from "next/link";
+import { useActionState, useState, useTransition } from "react";
+import { resendConfirmation, signIn, signUp, type AuthState } from "./actions";
 
-const field =
+export const field =
   "w-full rounded-sm border border-line bg-surface px-3 py-2.5 text-ink outline-none focus-visible:border-ink focus-visible:ring-2 focus-visible:ring-focus/30";
 
-export function LoginForm({ next }: { next?: string }) {
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
-  const [state, action, pending] = useActionState<AuthState, FormData>(
-    mode === "signin" ? signIn : signUp,
-    {},
-  );
+export function LoginForm({ next, initialMode = "signin" }: { next?: string; initialMode?: "signin" | "signup" }) {
+  const [mode, setMode] = useState(initialMode);
+  const [signInState, signInAction, signingIn] = useActionState<AuthState, FormData>(signIn, {});
+  const [signUpState, signUpAction, signingUp] = useActionState<AuthState, FormData>(signUp, {});
+  const [resent, setResent] = useState<AuthState | null>(null);
+  const [resending, startResend] = useTransition();
+
+  const state = resent ?? (mode === "signin" ? signInState : signUpState);
+  const pending = mode === "signin" ? signingIn : signingUp;
+  const email = state.unconfirmedEmail;
 
   return (
-    <form action={action} className="space-y-4">
+    <form
+      action={(fd) => {
+        setResent(null);
+        return (mode === "signin" ? signInAction : signUpAction)(fd);
+      }}
+      className="space-y-4"
+    >
       <input type="hidden" name="next" value={next ?? ""} />
       {mode === "signup" && (
         <label className="block space-y-1.5">
@@ -27,7 +38,14 @@ export function LoginForm({ next }: { next?: string }) {
         <input name="email" type="email" required autoComplete="email" className={field} />
       </label>
       <label className="block space-y-1.5">
-        <span className="text-sm font-medium">Password</span>
+        <span className="flex items-baseline justify-between text-sm font-medium">
+          Password
+          {mode === "signin" && (
+            <Link href="/forgot-password" className="link text-sm font-normal">
+              Forgot password?
+            </Link>
+          )}
+        </span>
         <input
           name="password"
           type="password"
@@ -38,23 +56,34 @@ export function LoginForm({ next }: { next?: string }) {
         />
       </label>
 
-      {state.error && <p className="text-sm text-danger">{state.error}</p>}
-      {state.message && <p className="text-sm text-accent">{state.message}</p>}
+      <div aria-live="polite" className="space-y-2">
+        {state.error && <p className="text-sm text-danger">{state.error}</p>}
+        {state.message && <p className="text-sm text-ink">{state.message}</p>}
+        {email && (
+          <button
+            type="button"
+            disabled={resending}
+            onClick={() => startResend(async () => setResent(await resendConfirmation(email)))}
+            className="link text-sm disabled:opacity-60"
+          >
+            {resending ? "Sending…" : "Send the confirmation link again"}
+          </button>
+        )}
+      </div>
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="btn w-full"
-      >
+      <button type="submit" disabled={pending} className="btn w-full">
         {pending ? "One moment…" : mode === "signin" ? "Sign in" : "Create account"}
       </button>
 
-      <p className="text-center text-sm text-ink-muted">
+      <p className="text-center text-sm text-muted">
         {mode === "signin" ? "New here?" : "Already have an account?"}{" "}
         <button
           type="button"
-          onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
-          className="font-medium text-accent underline-offset-4 hover:underline"
+          onClick={() => {
+            setResent(null);
+            setMode(mode === "signin" ? "signup" : "signin");
+          }}
+          className="link"
         >
           {mode === "signin" ? "Create an account" : "Sign in"}
         </button>
