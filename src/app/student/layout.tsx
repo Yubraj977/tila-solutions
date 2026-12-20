@@ -5,7 +5,6 @@ const nav = [
   { href: "/student", label: "Home" },
   { href: "/student/book", label: "Book a class" },
   { href: "/student/courses", label: "My courses" },
-  { href: "/student/payments", label: "Payments" },
 ];
 
 // Per-user, auth-gated route: allowed to block on the session.

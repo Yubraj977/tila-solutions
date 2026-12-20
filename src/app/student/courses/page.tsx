@@ -1,0 +1,65 @@
+import Link from "next/link";
+import { connection } from "next/server";
+import { enrollFree } from "./actions";
+import { requireProfile } from "@/lib/auth";
+import { formatPrice, type Course } from "@/lib/courses";
+import { createClient } from "@/lib/supabase/server";
+
+export const instant = false;
+
+export default async function StudentCoursesPage({ searchParams }: PageProps<"/student/courses">) {
+  await connection();
+  const profile = await requireProfile("student");
+  const { error } = await searchParams;
+  const supabase = await createClient();
+
+  const [{ data: courses }, { data: counts }, { data: mine }] = await Promise.all([
+    supabase.from("courses").select("*").eq("published", true).order("created_at").returns<Course[]>(),
+    supabase.rpc("course_lesson_counts"),
+    supabase.from("enrollments").select("course_id").eq("student_id", profile.id),
+  ]);
+  const lessonCount = new Map<string, number>(((counts ?? []) as { course_id: string; lessons: number }[]).map((c) => [c.course_id, c.lessons]));
+  const enrolled = new Set((mine ?? []).map((e) => e.course_id));
+  const sorted = [...(courses ?? [])].sort((a, b) => Number(enrolled.has(b.id)) - Number(enrolled.has(a.id)));
+
+  return (
+    <>
+      <h1 className="font-display text-4xl font-light text-ink">Courses</h1>
+      <p className="mt-2 text-muted">Recorded lessons, notes and worksheets from Tila.</p>
+      {typeof error === "string" && <p className="mt-4 text-sm text-danger">{error}</p>}
+
+      {sorted.length ? (
+        <ul className="ruled mt-10">
+          {sorted.map((c) => {
+            const isMine = enrolled.has(c.id);
+            return (
+              <li key={c.id} className="grid gap-4 py-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+                <div>
+                  <h2 className="font-display text-2xl font-normal text-ink">{c.title}</h2>
+                  {c.summary && <p className="mt-1 max-w-2xl text-ink-2">{c.summary}</p>}
+                  <p className="mt-2 text-sm text-muted">
+                    {lessonCount.get(c.id) ?? 0} lessons{isMine ? ", enrolled" : `, ${formatPrice(c)}`}
+                  </p>
+                </div>
+                {isMine ? (
+                  <Link href={`/student/courses/${c.id}`} className="btn min-h-11">
+                    Open course
+                  </Link>
+                ) : c.price_cents == null ? (
+                  <form action={enrollFree}>
+                    <input type="hidden" name="course_id" value={c.id} />
+                    <button className="btn min-h-11">Join for free</button>
+                  </form>
+                ) : (
+                  <span className="text-sm text-muted">Online payment is coming soon. Ask Tila to enroll you.</span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p className="mt-10 text-ink-2">Tila hasn’t published a course yet.</p>
+      )}
+    </>
+  );
+}
