@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+/* Tila design tokens: warm paper, ink, one ink-green accent, chalk-yellow highlight. */
+:root {
+  --paper: #f7f3ea;
+  --surface: #fffdf8;
+  --ink: #1d1b16;
+  --ink-muted: #5f5a4f;
+  --line: #e3dccb;
+  --accent: #1f5c46;
+  --accent-ink: #f7f3ea;
+  --highlight: #f2d67a;
+  --danger: #a33a2b;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #15140f;
+    --surface: #1e1c16;
+    --ink: #f1ece0;
+    --ink-muted: #a8a191;
+    --line: #34302a;
+    --accent: #7cc4a3;
+    --accent-ink: #10130f;
+    --highlight: #d9b94f;
+    --danger: #e07a68;
+  }
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-highlight: var(--highlight);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-geist-sans);
+  --font-display: var(--font-fraunces);
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+}
