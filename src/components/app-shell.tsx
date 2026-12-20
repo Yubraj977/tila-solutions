@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { NavLinks } from "./nav-links";
 import type { Profile } from "@/lib/auth";
 
 type NavItem = { href: string; label: string };
@@ -19,13 +20,7 @@ export function AppShell({
           <Link href="/" className="font-display text-xl">
             Tila
           </Link>
-          <nav className="flex flex-1 gap-4 overflow-x-auto text-sm text-ink-muted">
-            {nav.map((item) => (
-              <Link key={item.href} href={item.href} className="whitespace-nowrap hover:text-ink">
-                {item.label}
-              </Link>
-            ))}
-          </nav>
+          <NavLinks items={nav} />
           <Link href="/account" className="max-w-32 truncate text-sm text-ink-muted hover:text-ink">
             {profile.full_name ?? "Account"}
           </Link>

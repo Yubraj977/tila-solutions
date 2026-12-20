@@ -1,5 +1,6 @@
 export const ADMIN_NAV = [
   { href: "/admin", label: "Overview" },
+  { href: "/admin/calendar", label: "Calendar" },
   { href: "/admin/schedule", label: "Schedule" },
   { href: "/admin/courses", label: "Courses" },
   { href: "/admin/students", label: "Students" },
