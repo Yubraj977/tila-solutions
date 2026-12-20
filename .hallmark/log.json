@@ -1,0 +1,30 @@
+[
+ {
+  "shape": "Marquee Hero",
+  "theme": "atelier",
+  "axes": "light/roman-serif/cool",
+  "hero": "Stage",
+  "nav": "masthead",
+  "footer": "statement",
+  "imagery": "photographs",
+  "photos": [
+   "Writing_in_a_notebook_with_a_feather_pen"
+  ],
+  "entry": "src/app/page.tsx",
+  "fingerprint": "e5a466",
+  "sections": [
+   "hero",
+   "switcher",
+   "ruled-list",
+   "photo-close",
+   "footer"
+  ],
+  "signature": "booking card on cotton stock",
+  "waived": [
+   "47b"
+  ],
+  "prompt": "Tila online classes landing, job book",
+  "date": "2026-12-20",
+  "mode": "build"
+ }
+]

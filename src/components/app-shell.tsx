@@ -39,7 +39,7 @@ export function AppShell({
 
 export function EmptyCard({ title, body }: { title: string; body: string }) {
   return (
-    <div className="rounded-xl border border-line bg-surface p-5">
+    <div className="stock p-6">
       <h2 className="font-medium">{title}</h2>
       <p className="mt-1 text-sm text-ink-muted">{body}</p>
     </div>
