@@ -14,6 +14,9 @@ function safeNext(value: FormDataEntryValue | null) {
 
 function friendly(message: string) {
   const m = message.toLowerCase();
+  console.error("[auth]", message);
+  if (m.includes("fetch failed") || m.includes("retryable"))
+    return "We couldn’t reach the sign-in service. Check the Supabase settings in .env.local and try again.";
   if (m.includes("rate limit") || m.includes("security purposes"))
     return "Too many emails were sent just now. Wait a minute and try again.";
   if (m.includes("already registered")) return "There’s already an account with that email. Sign in instead.";
