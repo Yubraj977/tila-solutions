@@ -61,10 +61,10 @@ export default async function StudentCoursePage({ params, searchParams }: PagePr
                   <Link
                     href={`/student/courses/${id}?lesson=${l.id}`}
                     aria-current={l.id === current?.id ? "page" : undefined}
-                    className="flex gap-4 py-4 text-ink-2 no-underline hover:text-ink aria-[current=page]:text-ink"
+                    className="group flex gap-4 py-4 text-ink-2 no-underline hover:text-ink aria-[current=page]:text-ink"
                   >
                     <span className="num w-6 font-display text-muted">{l.position}</span>
-                    <span className="aria-[current=page]:underline">{l.title}</span>
+                    <span className="group-aria-[current=page]:underline group-aria-[current=page]:underline-offset-4">{l.title}</span>
                   </Link>
                 </li>
               ))}

@@ -8,7 +8,7 @@ const field =
   "w-full rounded-sm border border-line bg-surface px-3 py-2.5 text-ink outline-none focus-visible:border-ink focus-visible:ring-2 focus-visible:ring-focus/30";
 
 function Status({ state }: { state: FormState }) {
-  if (state.error) return <p className="text-sm text-danger">{state.error}</p>;
+  if (state.error) return <p role="alert" className="text-sm text-danger">{state.error}</p>;
   if (state.ok) return <p role="status" className="text-sm text-ink">{state.ok}</p>;
   return null;
 }
@@ -19,7 +19,16 @@ export function SettingsForm({ settings }: { settings: TeacherSettings }) {
     <form action={action} className="grid gap-5 sm:grid-cols-2">
       <label className="space-y-1.5">
         <span className="text-sm text-muted">Your time zone</span>
-        <input name="timezone" defaultValue={settings.timezone} required className={field} />
+        <input
+          name="timezone"
+          defaultValue={settings.timezone}
+          placeholder="e.g. Asia/Kathmandu"
+          required
+          spellCheck={false}
+          autoCapitalize="off"
+          autoCorrect="off"
+          className={field}
+        />
       </label>
       <label className="space-y-1.5">
         <span className="text-sm text-muted">Video meeting link (Zoom or Meet)</span>

@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { deleteCourse, deleteLesson, deleteMaterial, moveLesson, unenrollStudent } from "../actions";
+import { deleteLesson, deleteMaterial, moveLesson, unenrollStudent } from "../actions";
+import { DeleteCourseForm } from "./delete-course-form";
 import { CourseDetailsForm, EnrollForm, LessonForm, UploadForm } from "../forms";
+import { ConfirmForm } from "@/components/confirm-form";
 import { requireProfile } from "@/lib/auth";
 import { formatSize, type Course, type Lesson, type Material } from "@/lib/courses";
 import { createClient } from "@/lib/supabase/server";
@@ -74,11 +76,13 @@ export default async function AdminCoursePage({ params }: PageProps<"/admin/cour
                       </button>
                     </form>
                   ))}
-                  <form action={deleteLesson}>
+                  <ConfirmForm action={deleteLesson} message={`Remove the lesson “${l.title}”? This can’t be undone.`}>
                     <input type="hidden" name="id" value={l.id} />
                     <input type="hidden" name="course_id" value={id} />
-                    <button className="link">Remove</button>
-                  </form>
+                    <button className="link" aria-label={`Remove lesson ${l.title}`}>
+                      Remove
+                    </button>
+                  </ConfirmForm>
                 </span>
               </li>
             ))}
@@ -107,11 +111,11 @@ export default async function AdminCoursePage({ params }: PageProps<"/admin/cour
                     {m.size_bytes ? `, ${formatSize(m.size_bytes)}` : ""}
                   </span>
                 </span>
-                <form action={deleteMaterial}>
+                <ConfirmForm action={deleteMaterial} message="Delete this file? Students will no longer be able to download it.">
                   <input type="hidden" name="file_path" value={m.file_path} />
                   <input type="hidden" name="course_id" value={id} />
                   <button className="link text-sm">Delete</button>
-                </form>
+                </ConfirmForm>
               </li>
             ))}
           </ul>
@@ -133,11 +137,16 @@ export default async function AdminCoursePage({ params }: PageProps<"/admin/cour
             {enrollments.map((e) => (
               <li key={e.student_id} className="flex items-center justify-between gap-4 py-4">
                 <span className="text-ink">{e.profiles?.full_name ?? "Unnamed student"}</span>
-                <form action={unenrollStudent}>
+                <ConfirmForm
+                  action={unenrollStudent}
+                  message={`Remove ${e.profiles?.full_name ?? "this student"} from this course? They will lose access.`}
+                >
                   <input type="hidden" name="course_id" value={id} />
                   <input type="hidden" name="student_id" value={e.student_id} />
-                  <button className="link text-sm">Remove</button>
-                </form>
+                  <button className="link text-sm" aria-label={`Remove ${e.profiles?.full_name ?? "student"} from this course`}>
+                    Remove
+                  </button>
+                </ConfirmForm>
               </li>
             ))}
           </ul>
@@ -150,10 +159,7 @@ export default async function AdminCoursePage({ params }: PageProps<"/admin/cour
       </section>
 
       <section className="border-t border-rule pt-8">
-        <form action={deleteCourse}>
-          <input type="hidden" name="id" value={id} />
-          <button className="link text-sm text-danger">Delete this course and its files (unpublishes it if anyone has paid)</button>
-        </form>
+        <DeleteCourseForm id={id} title={course.title} />
       </section>
     </div>
   );

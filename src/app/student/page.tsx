@@ -2,6 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { cancelBooking } from "./actions";
 import { EmptyCard } from "@/components/app-shell";
+import { ConfirmForm } from "@/components/confirm-form";
 import { requireProfile } from "@/lib/auth";
 import { formatDay, formatTime, KIND_LABEL, type Booking } from "@/lib/booking";
 import { createClient } from "@/lib/supabase/server";
@@ -44,6 +45,8 @@ export default async function StudentHome({ searchParams }: PageProps<"/student"
           </Link>
         </div>
 
+        {!!bookings?.length && <p className="mt-2 text-sm text-muted">Times are shown in {tz.replace("_", " ")} time.</p>}
+
         {!bookings?.length ? (
           <div className="mt-6 max-w-xl">
             <EmptyCard title="Nothing booked yet" body="Pick a time that suits you and it will show up here." />
@@ -64,15 +67,17 @@ export default async function StudentHome({ searchParams }: PageProps<"/student"
                 <div className="flex items-center gap-5">
                   {b.meeting_url ? (
                     <a href={b.meeting_url} target="_blank" rel="noreferrer" className="btn min-h-11">
-                      Join class
+                      Join class<span className="visually-hidden"> on {formatDay(b.starts_at, tz)} (opens in a new tab)</span>
                     </a>
                   ) : (
                     <span className="text-sm text-muted">Video link coming</span>
                   )}
-                  <form action={cancelBooking}>
+                  <ConfirmForm action={cancelBooking} message="Cancel this class? You can book another time afterwards.">
                     <input type="hidden" name="id" value={b.id} />
-                    <button className="link text-sm">Cancel</button>
-                  </form>
+                    <button className="link text-sm" aria-label={`Cancel class on ${formatDay(b.starts_at, tz)} at ${formatTime(b.starts_at, tz)}`}>
+                      Cancel
+                    </button>
+                  </ConfirmForm>
                 </div>
               </li>
             ))}

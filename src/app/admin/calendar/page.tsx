@@ -88,10 +88,11 @@ export default async function CalendarPage({ searchParams }: PageProps<"/admin/c
                 <span className={`num font-display text-xl ${isToday ? "text-accent underline underline-offset-4" : "text-ink"}`}>
                   {formatDayKey(d, { day: "numeric" })}
                 </span>
+                {isToday && <span className="visually-hidden">(today)</span>}
               </h2>
               <ul className="mt-3 space-y-2">
                 {list.map((b) => (
-                  <li key={b.id} className="stock px-3 py-2 text-sm">
+                  <li key={b.id} className="stock px-3 py-2 text-sm" title={`${b.profiles?.full_name ?? "Student"}, ${b.title ?? KIND_LABEL[b.kind]}`}>
                     <span className="num block text-ink">{formatTime(b.starts_at, tz)}</span>
                     <span className="block truncate text-ink-2">{b.profiles?.full_name ?? "Student"}</span>
                     <span className="block truncate text-xs text-muted">{b.title ?? KIND_LABEL[b.kind]}</span>

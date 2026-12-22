@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { adminCancelBooking, deleteRule, unblockDay } from "../actions";
 import { BlockDayForm, RuleForm, SettingsForm } from "./forms";
+import { ConfirmForm } from "@/components/confirm-form";
 import { requireProfile } from "@/lib/auth";
 import { dayKey, formatDayKey, formatTime, KIND_LABEL, WEEKDAYS, type Booking, type ClassKind, type TeacherSettings } from "@/lib/booking";
 import { createClient } from "@/lib/supabase/server";
@@ -71,10 +72,15 @@ export default async function SchedulePage() {
                         <span className="text-sm text-muted"> · {b.title ?? KIND_LABEL[b.kind]}</span>
                         {b.student_note && <span className="block text-sm text-ink-2">“{b.student_note}”</span>}
                       </span>
-                      <form action={adminCancelBooking}>
+                      <ConfirmForm
+                        action={adminCancelBooking}
+                        message={`Cancel ${b.profiles?.full_name ?? "this student"}’s class at ${formatTime(b.starts_at, tz)}? It leaves their timetable and the time opens up again.`}
+                      >
                         <input type="hidden" name="id" value={b.id} />
-                        <button className="link text-sm">Cancel</button>
-                      </form>
+                        <button className="link text-sm" aria-label={`Cancel ${b.profiles?.full_name ?? "student"}’s class at ${formatTime(b.starts_at, tz)}`}>
+                          Cancel
+                        </button>
+                      </ConfirmForm>
                     </li>
                   ))}
                 </ul>
@@ -95,10 +101,15 @@ export default async function SchedulePage() {
                   {r.start_time.slice(0, 5)} to {r.end_time.slice(0, 5)}, {r.slot_minutes}-minute{" "}
                   {r.kind === "group" ? `${r.title ?? "group"} classes, ${r.capacity} places` : "one-to-one lessons"}
                 </span>
-                <form action={deleteRule}>
+                <ConfirmForm
+                  action={deleteRule}
+                  message={`Remove ${WEEKDAYS[r.weekday]} ${r.start_time.slice(0, 5)} to ${r.end_time.slice(0, 5)}? Students won’t be able to book new times from this rule. Classes already booked stay.`}
+                >
                   <input type="hidden" name="id" value={r.id} />
-                  <button className="link text-sm">Remove</button>
-                </form>
+                  <button className="link text-sm" aria-label={`Remove ${WEEKDAYS[r.weekday]} ${r.start_time.slice(0, 5)} hours`}>
+                    Remove
+                  </button>
+                </ConfirmForm>
               </li>
             ))}
           </ul>
@@ -123,10 +134,18 @@ export default async function SchedulePage() {
                   {formatDayKey(b.day, { weekday: "long", day: "numeric", month: "long" })}
                   {b.reason && <span className="text-sm text-muted"> · {b.reason}</span>}
                 </span>
-                <form action={unblockDay}>
+                <ConfirmForm
+                  action={unblockDay}
+                  message={`Reopen ${formatDayKey(b.day, { weekday: "long", day: "numeric", month: "long" })}? Students will be able to book classes on that day again.`}
+                >
                   <input type="hidden" name="day" value={b.day} />
-                  <button className="link text-sm">Remove</button>
-                </form>
+                  <button
+                    className="link text-sm"
+                    aria-label={`Remove day off ${formatDayKey(b.day, { weekday: "long", day: "numeric", month: "long" })}`}
+                  >
+                    Remove
+                  </button>
+                </ConfirmForm>
               </li>
             ))}
           </ul>

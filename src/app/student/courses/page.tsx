@@ -28,7 +28,7 @@ export default async function StudentCoursesPage({ searchParams }: PageProps<"/s
     <>
       <h1 className="font-display text-4xl font-light text-ink">Courses</h1>
       <p className="mt-2 text-muted">Recorded lessons, notes and worksheets from Tila.</p>
-      {typeof error === "string" && <p className="mt-4 text-sm text-danger">{error}</p>}
+      {typeof error === "string" && <p role="alert" className="mt-4 text-sm text-danger">{error}</p>}
 
       {sorted.length ? (
         <ul className="ruled mt-10">
@@ -40,24 +40,26 @@ export default async function StudentCoursesPage({ searchParams }: PageProps<"/s
                   <h2 className="font-display text-2xl font-normal text-ink">{c.title}</h2>
                   {c.summary && <p className="mt-1 max-w-2xl text-ink-2">{c.summary}</p>}
                   <p className="mt-2 text-sm text-muted">
-                    {lessonCount.get(c.id) ?? 0} lessons{isMine ? ", enrolled" : `, ${formatPrice(c)}`}
+                    {lessonCount.get(c.id) ?? 0} {lessonCount.get(c.id) === 1 ? "lesson" : "lessons"}{isMine ? ", enrolled" : `, ${formatPrice(c)}`}
                   </p>
                 </div>
                 {isMine ? (
-                  <Link href={`/student/courses/${c.id}`} className="btn min-h-11">
+                  <Link href={`/student/courses/${c.id}`} className="btn min-h-11" aria-label={`Open ${c.title}`}>
                     Open course
                   </Link>
                 ) : c.price_cents == null ? (
                   <form action={enrollFree}>
                     <input type="hidden" name="course_id" value={c.id} />
-                    <button className="btn min-h-11">Join for free</button>
+                    <button className="btn min-h-11" aria-label={`Join ${c.title} for free`}>
+                      Join for free
+                    </button>
                   </form>
                 ) : awaiting.has(c.id) ? (
                   <Link href="/student/payments" className="link text-sm">
                     Payment waiting for Tila
                   </Link>
                 ) : (
-                  <Link href={`/student/courses/${c.id}/buy`} className="btn min-h-11">
+                  <Link href={`/student/courses/${c.id}/buy`} className="btn min-h-11" aria-label={`Buy ${c.title} for ${formatPrice(c)}`}>
                     Buy for {formatPrice(c)}
                   </Link>
                 )}

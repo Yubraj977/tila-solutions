@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import { AppShell } from "@/components/app-shell";
 import { ADMIN_NAV } from "@/components/nav";
 import { requireProfile } from "@/lib/auth";
 
 
 // Per-user, auth-gated route: allowed to block on the session.
+export const metadata: Metadata = { title: "Teacher dashboard" };
+
 export const instant = false;
 
 export default async function AdminLayout({ children }: LayoutProps<"/admin">) {

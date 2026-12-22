@@ -19,7 +19,7 @@ export function PaymentForm({ courseId }: { courseId: string }) {
           className="w-full rounded-sm border border-line bg-surface px-3 py-2.5 text-ink outline-none focus-visible:border-ink focus-visible:ring-2 focus-visible:ring-focus/30"
         />
       </label>
-      {state.error && <p className="text-sm text-danger">{state.error}</p>}
+      {state.error && <p role="alert" className="text-sm text-danger">{state.error}</p>}
       <button disabled={pending} className="btn w-full">
         {pending ? "Sending…" : "I’ve paid, send to Tila"}
       </button>

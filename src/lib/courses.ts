@@ -1,3 +1,5 @@
+import { formatMoney } from "./money";
+
 export type Course = {
   id: string;
   title: string;
@@ -27,9 +29,7 @@ export type Material = {
 
 export function formatPrice(course: Pick<Course, "price_cents" | "currency">) {
   if (course.price_cents == null) return "Free";
-  return new Intl.NumberFormat("en", { style: "currency", currency: course.currency, maximumFractionDigits: 0 }).format(
-    course.price_cents / 100,
-  );
+  return formatMoney(course.price_cents, course.currency);
 }
 
 export function formatSize(bytes: number | null) {

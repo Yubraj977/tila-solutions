@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import { connection } from "next/server";
 import { PasswordForm, ProfileForm } from "./forms";
 import { AppShell } from "@/components/app-shell";
 import { ADMIN_NAV, STUDENT_NAV } from "@/components/nav";
 import { requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+
+export const metadata: Metadata = { title: "Your account" };
 
 export const instant = false;
 

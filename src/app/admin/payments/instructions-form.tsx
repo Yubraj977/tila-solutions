@@ -19,7 +19,7 @@ export function InstructionsForm({ value }: { value: string | null }) {
       </label>
       <div className="flex items-center gap-4">
         <button disabled={pending} className="btn">{pending ? "Saving…" : "Save"}</button>
-        {state.error && <p className="text-sm text-danger">{state.error}</p>}
+        {state.error && <p role="alert" className="text-sm text-danger">{state.error}</p>}
         {state.ok && <p role="status" className="text-sm text-ink">{state.ok}</p>}
       </div>
     </form>

@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { withdrawPayment } from "./actions";
 import { EmptyCard } from "@/components/app-shell";
+import { ConfirmForm } from "@/components/confirm-form";
 import { requireProfile } from "@/lib/auth";
 import { formatAmount, formatDate, ORDER_STATUS_LABEL, type Order } from "@/lib/orders";
 import { createClient } from "@/lib/supabase/server";
@@ -42,10 +43,12 @@ export default async function StudentPaymentsPage({ searchParams }: PageProps<"/
                   {ORDER_STATUS_LABEL[o.status]}
                 </span>
                 {o.status === "pending" && (
-                  <form action={withdrawPayment}>
+                  <ConfirmForm action={withdrawPayment} message="Withdraw this payment? Tila will no longer see it, and you can submit a new one.">
                     <input type="hidden" name="id" value={o.id} />
-                    <button className="link text-sm">Withdraw</button>
-                  </form>
+                    <button className="link text-sm" aria-label={`Withdraw payment for ${o.courses?.title ?? "course"}`}>
+                      Withdraw
+                    </button>
+                  </ConfirmForm>
                 )}
               </div>
             </li>

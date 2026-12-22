@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { reviewOrder } from "./actions";
 import { InstructionsForm } from "./instructions-form";
+import { ConfirmForm } from "@/components/confirm-form";
 import { requireProfile } from "@/lib/auth";
 import { formatAmount, formatDate, ORDER_STATUS_LABEL, type Order } from "@/lib/orders";
 import { createClient } from "@/lib/supabase/server";
@@ -53,20 +54,36 @@ export default async function AdminPaymentsPage() {
                     Reference <span className="num text-ink">{o.reference}</span>, sent {formatDate(o.created_at)}
                   </p>
                 </div>
-                <form action={reviewOrder} className="flex flex-wrap items-center gap-3">
+                <ConfirmForm
+                  action={reviewOrder}
+                  onlyFor="reject"
+                  message={`Mark this payment from ${o.profiles?.full_name ?? "the student"} as not received? They will see it as “Not confirmed” on their Payments page, with your note if you wrote one.`}
+                  className="flex flex-wrap items-center gap-3"
+                >
                   <input type="hidden" name="id" value={o.id} />
                   <input
                     name="note"
+                    aria-label={`Note to ${o.profiles?.full_name ?? "student"} (optional)`}
                     placeholder="Note to student (optional)"
                     className="rounded-sm border border-line bg-surface px-3 py-2 text-sm text-ink outline-none focus-visible:border-ink"
                   />
-                  <button name="decision" value="approve" className="btn min-h-11">
+                  <button
+                    name="decision"
+                    value="approve"
+                    className="btn min-h-11"
+                    aria-label={`Confirm payment from ${o.profiles?.full_name ?? "student"} and enroll them`}
+                  >
                     Confirm and enroll
                   </button>
-                  <button name="decision" value="reject" className="link text-sm">
+                  <button
+                    name="decision"
+                    value="reject"
+                    className="link text-sm"
+                    aria-label={`Payment from ${o.profiles?.full_name ?? "student"} not received`}
+                  >
                     Not received
                   </button>
-                </form>
+                </ConfirmForm>
               </li>
             ))}
           </ul>

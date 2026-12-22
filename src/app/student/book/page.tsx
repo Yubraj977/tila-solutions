@@ -63,8 +63,20 @@ export default async function BookPage({ searchParams }: PageProps<"/student/boo
 
       {days.length === 0 ? (
         <div className="stock mt-10 max-w-xl p-8">
-          <p className="font-display text-2xl text-ink">No open times right now</p>
-          <p className="mt-2 text-ink-2">Tila hasn’t opened any times for the next few weeks yet. Check back soon.</p>
+          {kind !== "all" && all.length > 0 ? (
+            <>
+              <p className="font-display text-2xl text-ink">No {KIND_LABEL[kind].toLowerCase()} times open</p>
+              <p className="mt-2 text-ink-2">Other kinds of class do have open times.</p>
+              <Link href={href({ kind: "all" })} className="btn mt-6">
+                Show all classes
+              </Link>
+            </>
+          ) : (
+            <>
+              <p className="font-display text-2xl text-ink">No open times right now</p>
+              <p className="mt-2 text-ink-2">Tila hasn’t opened any times for the next few weeks yet. Check back soon.</p>
+            </>
+          )}
         </div>
       ) : (
         <>

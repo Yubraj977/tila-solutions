@@ -56,7 +56,7 @@ export function SlotPicker({ slots, timeZone }: { slots: Slot[]; timeZone: strin
         />
       </label>
 
-      {state.error && <p className="mt-4 text-sm text-danger">{state.error}</p>}
+      {state.error && <p role="alert" className="mt-4 text-sm text-danger">{state.error}</p>}
 
       <button type="submit" disabled={!selected || pending} className="btn mt-6">
         {pending ? "Booking…" : selected ? `Book ${formatTime(selected.starts_at, timeZone)}` : "Choose a time"}

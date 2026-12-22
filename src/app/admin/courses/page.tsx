@@ -7,6 +7,8 @@ import { createClient } from "@/lib/supabase/server";
 
 export const instant = false;
 
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
 export default async function AdminCoursesPage({ searchParams }: PageProps<"/admin/courses">) {
   await connection();
   await requireProfile("admin");
@@ -46,11 +48,11 @@ export default async function AdminCoursesPage({ searchParams }: PageProps<"/adm
                   {c.title}
                 </Link>
                 <p className="text-sm text-muted">
-                  {c.published ? "Published" : "Draft"}, {lessonCount.get(c.id) ?? 0} lessons,{" "}
-                  {studentCount.get(c.id) ?? 0} students, {formatPrice(c)}
+                  {c.published ? "Published" : "Draft"}, {plural(lessonCount.get(c.id) ?? 0, "lesson")},{" "}
+                  {plural(studentCount.get(c.id) ?? 0, "student")}, {formatPrice(c)}
                 </p>
               </div>
-              <Link href={`/admin/courses/${c.id}`} className="btn min-h-11">
+              <Link href={`/admin/courses/${c.id}`} className="btn min-h-11" aria-label={`Edit ${c.title}`}>
                 Edit
               </Link>
             </li>

@@ -1,3 +1,5 @@
+import { formatMoney } from "./money";
+
 export type OrderStatus = "pending" | "paid" | "rejected" | "cancelled";
 
 export type Order = {
@@ -22,7 +24,7 @@ export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
 };
 
 export function formatAmount(cents: number, currency: string) {
-  return new Intl.NumberFormat("en", { style: "currency", currency, maximumFractionDigits: 0 }).format(cents / 100);
+  return formatMoney(cents, currency);
 }
 
 export function formatDate(iso: string) {

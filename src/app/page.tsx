@@ -30,12 +30,12 @@ export default function Home() {
         </div>
       </header>
 
-      <main>
+      <main id="main">
         <section className="grain wrap grid items-center gap-12 py-[var(--section-gap-s)] lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
           <div>
             <h1 className="text-ink">Live lessons with Tila, from anywhere.</h1>
             <p className="lead mt-8 text-ink-2">
-              Book a one-to-one or group class at a time that suits you.
+              Book a one-to-one or group class at a time that suits you, or study at your own pace with Tila’s courses.
             </p>
           </div>
           <div className="flex lg:justify-end">
@@ -55,7 +55,7 @@ export default function Home() {
               {[
                 ["Your timetable", "Every class you book, with its video link, in one calendar."],
                 ["Your materials", "Notes, worksheets and recordings stay after the class ends."],
-                ["Your payments", "Pay online when you book, and keep every receipt."],
+                ["Your courses and payments", "Buy a course, send your payment reference, and it opens as soon as Tila confirms it. Every payment is listed in your account."],
               ].map(([term, desc]) => (
                 <div key={term} className="grid gap-2 py-6 sm:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
                   <dt className="font-display text-xl text-ink">{term}</dt>
