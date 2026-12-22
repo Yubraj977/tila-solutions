@@ -1,11 +1,11 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { siteUrl } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
 
 export type AuthState = { error?: string; message?: string; unconfirmedEmail?: string };
 
-const siteUrl = () => process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 function safeNext(value: FormDataEntryValue | null) {
   const next = typeof value === "string" ? value : "";
