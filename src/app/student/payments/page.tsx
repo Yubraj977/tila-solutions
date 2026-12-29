@@ -34,7 +34,7 @@ export default async function StudentPaymentsPage({ searchParams }: PageProps<"/
               <div>
                 <p className="font-display text-xl text-ink">{o.courses?.title ?? "Course"}</p>
                 <p className="text-sm text-muted">
-                  {formatAmount(o.amount_cents, o.currency)}, {formatDate(o.created_at)}, reference {o.reference}
+                  {formatAmount(o.amount_cents, o.currency)}, {formatDate(o.created_at)}, {o.method === "stripe" ? "paid by card" : `reference ${o.reference}`}
                 </p>
                 {o.admin_note && <p className="mt-1 text-sm text-ink-2">Tila: {o.admin_note}</p>}
               </div>

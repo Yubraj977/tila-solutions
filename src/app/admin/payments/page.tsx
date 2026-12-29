@@ -109,7 +109,8 @@ export default async function AdminPaymentsPage() {
                   {o.profiles?.full_name ?? "Student"}, {o.courses?.title ?? "course"}
                 </span>
                 <span className="text-sm text-muted">
-                  {formatAmount(o.amount_cents, o.currency)}, {ORDER_STATUS_LABEL[o.status]}, {formatDate(o.created_at)}
+                  {formatAmount(o.amount_cents, o.currency)}, {o.method === "stripe" ? "card" : "manual"}, {ORDER_STATUS_LABEL[o.status]},{" "}
+                  {formatDate(o.created_at)}
                 </span>
               </li>
             ))}

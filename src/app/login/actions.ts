@@ -1,24 +1,13 @@
 "use server";
 
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { sendEmail } from "@/lib/email";
-import { siteUrl } from "@/lib/site";
+import { requestBase } from "@/lib/site";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 export type AuthState = { error?: string; message?: string; unconfirmedEmail?: string; codeEmail?: string };
 
-
-// Emailed links must come back to the host the form was sent from: the PKCE verifier cookie lives there.
-async function linkBase() {
-  const origin = (await headers()).get("origin");
-  try {
-    const url = new URL(origin ?? "");
-    if (url.protocol === "http:" || url.protocol === "https:") return url.origin;
-  } catch {}
-  return siteUrl();
-}
 
 function safeNext(value: FormDataEntryValue | null) {
   const next = typeof value === "string" ? value : "";
@@ -65,7 +54,7 @@ export async function signUp(_: AuthState, formData: FormData): Promise<AuthStat
     password: String(formData.get("password")),
     options: {
       data: { full_name: String(formData.get("full_name") ?? "").trim() },
-      emailRedirectTo: `${await linkBase()}/auth/confirm?next=/dashboard`,
+      emailRedirectTo: `${await requestBase()}/auth/confirm?next=/dashboard`,
     },
   });
   if (error) return { error: friendly(error.message) };
@@ -84,7 +73,7 @@ export async function resendConfirmation(email: string): Promise<AuthState> {
   const { error } = await supabase.auth.resend({
     type: "signup",
     email,
-    options: { emailRedirectTo: `${await linkBase()}/auth/confirm?next=/dashboard` },
+    options: { emailRedirectTo: `${await requestBase()}/auth/confirm?next=/dashboard` },
   });
   if (error) return { error: friendly(error.message), unconfirmedEmail: email };
   return { message: `A new confirmation link is on its way to ${email}.`, unconfirmedEmail: email };
@@ -100,7 +89,7 @@ export async function requestPasswordReset(_: AuthState, formData: FormData): Pr
     // Fallback until SUPABASE_SECRET_KEY is set: Supabase's own email, link only.
     const supabase = await createClient();
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${await linkBase()}/auth/confirm?next=/reset-password`,
+      redirectTo: `${await requestBase()}/auth/confirm?next=/reset-password`,
     });
     if (error) return { error: friendly(error.message) };
     return { message: `If there’s an account for ${email}, a reset link is on its way.` };
@@ -113,7 +102,7 @@ export async function requestPasswordReset(_: AuthState, formData: FormData): Pr
     return { error: friendly(error.message) };
   }
   const { email_otp, hashed_token } = data.properties;
-  const link = `${await linkBase()}/auth/confirm?token_hash=${hashed_token}&type=recovery&next=/reset-password`;
+  const link = `${await requestBase()}/auth/confirm?token_hash=${hashed_token}&type=recovery&next=/reset-password`;
   const ok = await sendEmail(
     email,
     "Your Tila password reset code",

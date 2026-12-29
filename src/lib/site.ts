@@ -1,3 +1,5 @@
+import { headers } from "next/headers";
+
 const FALLBACK = "http://localhost:3000";
 
 /** The public site address. An unset or malformed NEXT_PUBLIC_SITE_URL (for example just "http") must never crash a build. */
@@ -11,4 +13,14 @@ export function siteUrl(): string {
   } catch {
     return FALLBACK;
   }
+}
+
+/** The address the current request came from, so emailed links and payment returns land on the same host (and its cookies). */
+export async function requestBase(): Promise<string> {
+  const origin = (await headers()).get("origin");
+  try {
+    const url = new URL(origin ?? "");
+    if (url.protocol === "http:" || url.protocol === "https:") return url.origin;
+  } catch {}
+  return siteUrl();
 }
