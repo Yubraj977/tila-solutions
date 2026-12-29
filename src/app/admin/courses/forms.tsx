@@ -60,8 +60,8 @@ export function CourseDetailsForm({ course }: { course: Course }) {
       <label className="space-y-1.5">
         <span className="text-sm text-muted">Currency</span>
         <select name="currency" defaultValue={course.currency} className={field}>
-          <option value="NPR">NPR</option>
           <option value="USD">USD</option>
+          <option value="NPR">NPR</option>
           <option value="INR">INR</option>
         </select>
       </label>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, Clock, GraduationCap, Wallet, type LucideIcon } from "lucide-react";
+import { CalendarDays, GraduationCap, ShoppingBag, Wallet, type LucideIcon } from "lucide-react";
 import { RevenueChart, type RevenuePoint } from "./revenue-chart";
 import { connection } from "next/server";
 import { EmptyCard } from "@/components/app-shell";
@@ -15,7 +15,7 @@ export default async function AdminHome() {
   const supabase = await createClient();
   const now = new Date().toISOString();
 
-  const [{ data: next }, { count: upcoming }, { count: students }, { count: rules }, { data: settings }, { count: waiting }] =
+  const [{ data: next }, { count: upcoming }, { count: students }, { count: rules }, { data: settings }] =
     await Promise.all([
       supabase
         .from("bookings")
@@ -29,7 +29,6 @@ export default async function AdminHome() {
       supabase.from("profiles").select("id", { count: "exact", head: true }).eq("role", "student"),
       supabase.from("availability_rules").select("id", { count: "exact", head: true }),
       supabase.from("teacher_settings").select("timezone, meeting_url").single<{ timezone: string; meeting_url: string | null }>(),
-      supabase.from("orders").select("id", { count: "exact", head: true }).eq("status", "pending"),
     ]);
   const tz = settings?.timezone ?? "UTC";
 
@@ -66,21 +65,9 @@ export default async function AdminHome() {
       <dl className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat icon={CalendarDays} label="Upcoming classes" value={upcoming ?? 0} />
         <Stat icon={GraduationCap} label="Students" value={students ?? 0} />
-        <Stat icon={Clock} label="Payments to review" value={waiting ?? 0} />
+        <Stat icon={ShoppingBag} label="Courses sold, 6 months" value={paid?.length ?? 0} />
         <Stat icon={Wallet} label="Revenue, 6 months" value={`${currency} ${total.toLocaleString()}`} />
       </dl>
-
-      {!!waiting && (
-        <div className="stock mt-8 max-w-2xl p-8">
-          <p className="font-display text-xl text-ink">
-            {waiting} {waiting === 1 ? "payment is" : "payments are"} waiting for you
-          </p>
-          <p className="mt-2 text-ink-2">Check the reference in your account, then confirm to open the course.</p>
-          <Link href="/admin/payments" className="btn mt-6">
-            Review payments
-          </Link>
-        </div>
-      )}
 
       {(!rules || !settings?.meeting_url) && (
         <div className="stock mt-8 max-w-2xl p-8">

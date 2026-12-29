@@ -40,7 +40,7 @@ export async function updateCourse(_: FormState, formData: FormData): Promise<Fo
       title: String(formData.get("title") ?? "").trim(),
       summary: String(formData.get("summary") ?? "").trim() || null,
       price_cents: price,
-      currency: String(formData.get("currency") ?? "NPR").toUpperCase(),
+      currency: String(formData.get("currency") ?? "USD").toUpperCase(),
       published: formData.get("published") === "on",
       updated_at: new Date().toISOString(),
     })
