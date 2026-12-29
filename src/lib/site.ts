@@ -24,3 +24,8 @@ export async function requestBase(): Promise<string> {
   } catch {}
   return siteUrl();
 }
+
+/** Redirect to a path on whatever host the visitor is using. Route handlers' request.nextUrl can name the dev server's own host instead. */
+export function redirectToPath(path: string) {
+  return new Response(null, { status: 303, headers: { Location: path } });
+}

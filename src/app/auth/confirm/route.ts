@@ -1,5 +1,6 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
-import { NextResponse, type NextRequest } from "next/server";
+import type { NextRequest } from "next/server";
+import { redirectToPath } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
 
 // Handles every emailed auth link: sign-up confirmation, password reset, email change.
@@ -20,16 +21,9 @@ export async function GET(request: NextRequest) {
       ? await supabase.auth.verifyOtp({ token_hash, type })
       : { error: new Error("Missing token") };
 
-  const url = request.nextUrl.clone();
-  url.search = "";
-  if (error) {
-    url.pathname = isReset ? "/forgot-password" : "/login";
-    url.searchParams.set("error", isReset ? "reset" : "confirm");
-  } else {
-    // A recovery session always goes to the new-password form, even if the link lost its ?next.
-    const { data } = await supabase.auth.getClaims();
-    const amr = (data?.claims.amr ?? []) as { method?: string }[];
-    url.pathname = type === "recovery" || amr.some((a) => a.method === "recovery") ? "/reset-password" : next;
-  }
-  return NextResponse.redirect(url);
+  if (error) return redirectToPath(isReset ? "/forgot-password?error=reset" : "/login?error=confirm");
+  // A recovery session always goes to the new-password form, even if the link lost its ?next.
+  const { data } = await supabase.auth.getClaims();
+  const amr = (data?.claims.amr ?? []) as { method?: string }[];
+  return redirectToPath(type === "recovery" || amr.some((a) => a.method === "recovery") ? "/reset-password" : next);
 }
