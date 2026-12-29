@@ -22,9 +22,9 @@ export async function saveSettings(_: FormState, formData: FormData): Promise<Fo
   const supabase = await adminClient();
   const timezone = String(formData.get("timezone") ?? "").trim();
   try {
-    new Intl.DateTimeFormat("en", { timeZone: timezone });
+    new Intl.DateTimeFormat("en-US", { timeZone: timezone });
   } catch {
-    return { error: "That time zone isn’t recognised. Try something like Asia/Kathmandu." };
+    return { error: "That time zone isn’t recognised. Pick one from the list." };
   }
   const meeting = String(formData.get("meeting_url") ?? "").trim();
   if (meeting && !/^https:\/\//.test(meeting)) return { error: "The meeting link should start with https://" };

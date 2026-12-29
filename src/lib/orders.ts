@@ -28,5 +28,5 @@ export function formatAmount(cents: number, currency: string) {
 }
 
 export function formatDate(iso: string) {
-  return new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric" }).format(new Date(iso));
+  return new Intl.DateTimeFormat("en-US", { day: "numeric", month: "short", year: "numeric" }).format(new Date(iso));
 }

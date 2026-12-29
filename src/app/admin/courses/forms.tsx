@@ -49,21 +49,13 @@ export function CourseDetailsForm({ course }: { course: Course }) {
         <textarea name="summary" rows={3} defaultValue={course.summary ?? ""} className={field} />
       </label>
       <label className="space-y-1.5">
-        <span className="text-sm text-muted">Price (leave empty for free)</span>
+        <span className="text-sm text-muted">Price in US dollars (leave empty for free)</span>
         <input
           name="price"
           inputMode="decimal"
           defaultValue={course.price_cents == null ? "" : course.price_cents / 100}
           className={field}
         />
-      </label>
-      <label className="space-y-1.5">
-        <span className="text-sm text-muted">Currency</span>
-        <select name="currency" defaultValue={course.currency} className={field}>
-          <option value="USD">USD</option>
-          <option value="NPR">NPR</option>
-          <option value="INR">INR</option>
-        </select>
       </label>
       <label className="flex items-center gap-3 sm:col-span-2">
         <input type="checkbox" name="published" defaultChecked={course.published} className="size-4 accent-ink" />

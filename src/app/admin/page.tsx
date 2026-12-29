@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { EmptyCard } from "@/components/app-shell";
 import { requireProfile } from "@/lib/auth";
 import { formatDay, formatTime, KIND_LABEL, type Booking } from "@/lib/booking";
+import { formatMoney } from "@/lib/money";
 import { createClient } from "@/lib/supabase/server";
 
 export const instant = false;
@@ -39,12 +40,13 @@ export default async function AdminHome() {
     .from("orders")
     .select("amount_cents, currency, reviewed_at, created_at")
     .eq("status", "paid")
+    .eq("currency", "USD")
     .gte("created_at", since.toISOString())
     .returns<{ amount_cents: number; currency: string; reviewed_at: string | null; created_at: string }[]>();
-  const currency = paid?.[0]?.currency ?? "USD";
+  const currency = "USD";
   const months: RevenuePoint[] = Array.from({ length: 6 }, (_, i) => {
     const d = new Date(since.getFullYear(), since.getMonth() + i, 1);
-    return { month: d.toLocaleString("en", { month: "short" }), amount: 0, key: d.getFullYear() * 12 + d.getMonth() } as RevenuePoint & { key: number };
+    return { month: d.toLocaleString("en-US", { month: "short" }), amount: 0, key: d.getFullYear() * 12 + d.getMonth() } as RevenuePoint & { key: number };
   });
   for (const o of paid ?? []) {
     if (o.currency !== currency) continue;
@@ -66,7 +68,7 @@ export default async function AdminHome() {
         <Stat icon={CalendarDays} label="Upcoming classes" value={upcoming ?? 0} />
         <Stat icon={GraduationCap} label="Students" value={students ?? 0} />
         <Stat icon={ShoppingBag} label="Courses sold, 6 months" value={paid?.length ?? 0} />
-        <Stat icon={Wallet} label="Revenue, 6 months" value={`${currency} ${total.toLocaleString()}`} />
+        <Stat icon={Wallet} label="Revenue, 6 months" value={formatMoney(Math.round(total * 100), currency)} />
       </dl>
 
       {(!rules || !settings?.meeting_url) && (

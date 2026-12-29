@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { addRule, blockDay, saveSettings, type FormState } from "../actions";
-import { WEEKDAYS, type TeacherSettings } from "@/lib/booking";
+import { US_TIME_ZONES, WEEKDAYS, type TeacherSettings } from "@/lib/booking";
 
 const field =
   "w-full rounded-sm border border-line bg-surface px-3 py-2.5 text-ink outline-none focus-visible:border-ink focus-visible:ring-2 focus-visible:ring-focus/30";
@@ -19,16 +19,14 @@ export function SettingsForm({ settings }: { settings: TeacherSettings }) {
     <form action={action} className="grid gap-5 sm:grid-cols-2">
       <label className="space-y-1.5">
         <span className="text-sm text-muted">Your time zone</span>
-        <input
-          name="timezone"
-          defaultValue={settings.timezone}
-          placeholder="e.g. Asia/Kathmandu"
-          required
-          spellCheck={false}
-          autoCapitalize="off"
-          autoCorrect="off"
-          className={field}
-        />
+        <select name="timezone" defaultValue={settings.timezone} required className={field}>
+          {!US_TIME_ZONES.some(([tz]) => tz === settings.timezone) && <option value={settings.timezone}>{settings.timezone}</option>}
+          {US_TIME_ZONES.map(([tz, label]) => (
+            <option key={tz} value={tz}>
+              {label}
+            </option>
+          ))}
+        </select>
       </label>
       <label className="space-y-1.5">
         <span className="text-sm text-muted">Video meeting link (Zoom or Meet)</span>

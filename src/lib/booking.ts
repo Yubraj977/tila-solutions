@@ -36,6 +36,17 @@ export const KIND_LABEL: Record<ClassKind, string> = {
 export const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 /** YYYY-MM-DD for an instant, as seen in a timezone. */
+/** Time zones Tila can teach from. Booking times are shown in the one she picks. */
+export const US_TIME_ZONES = [
+  ["America/New_York", "Eastern (New York, Syracuse)"],
+  ["America/Chicago", "Central (Chicago)"],
+  ["America/Denver", "Mountain (Denver)"],
+  ["America/Phoenix", "Mountain, no daylight saving (Phoenix)"],
+  ["America/Los_Angeles", "Pacific (Los Angeles)"],
+  ["America/Anchorage", "Alaska (Anchorage)"],
+  ["Pacific/Honolulu", "Hawaii (Honolulu)"],
+] as const;
+
 export function dayKey(date: Date, timeZone: string) {
   return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
 }
@@ -48,16 +59,16 @@ export function addDays(key: string, days: number) {
 }
 
 export function formatTime(iso: string, timeZone: string) {
-  return new Intl.DateTimeFormat("en", { timeZone, hour: "numeric", minute: "2-digit" }).format(new Date(iso));
+  return new Intl.DateTimeFormat("en-US", { timeZone, hour: "numeric", minute: "2-digit" }).format(new Date(iso));
 }
 
 export function formatDay(iso: string, timeZone: string) {
-  return new Intl.DateTimeFormat("en", { timeZone, weekday: "long", day: "numeric", month: "long" }).format(new Date(iso));
+  return new Intl.DateTimeFormat("en-US", { timeZone, weekday: "long", day: "numeric", month: "long" }).format(new Date(iso));
 }
 
 /** Weekday + date for a YYYY-MM-DD key (no timezone shift). */
 export function formatDayKey(key: string, opts: Intl.DateTimeFormatOptions) {
-  return new Intl.DateTimeFormat("en", { timeZone: "UTC", ...opts }).format(new Date(`${key}T12:00:00Z`));
+  return new Intl.DateTimeFormat("en-US", { timeZone: "UTC", ...opts }).format(new Date(`${key}T12:00:00Z`));
 }
 
 export function isClassKind(value: unknown): value is ClassKind {

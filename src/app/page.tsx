@@ -55,7 +55,7 @@ export default function Home() {
               {[
                 ["Your timetable", "Every class you book, with its video link, in one calendar."],
                 ["Your materials", "Notes, worksheets and recordings stay after the class ends."],
-                ["Your courses and payments", "Buy a course, send your payment reference, and it opens as soon as Tila confirms it. Every payment is listed in your account."],
+                ["Your courses and payments", "Buy a course by card and it opens straight away. Every payment is listed in your account."],
               ].map(([term, desc]) => (
                 <div key={term} className="grid gap-2 py-6 sm:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
                   <dt className="font-display text-xl text-ink">{term}</dt>

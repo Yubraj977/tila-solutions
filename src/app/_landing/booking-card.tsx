@@ -21,7 +21,7 @@ function nextDays(count: number): Day[] {
     d.setDate(today.getDate() + i);
     return {
       iso: d.toISOString().slice(0, 10),
-      weekday: d.toLocaleDateString("en", { weekday: "short" }),
+      weekday: d.toLocaleDateString("en-US", { weekday: "short" }),
       day: d.getDate(),
     };
   });

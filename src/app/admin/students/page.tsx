@@ -35,7 +35,7 @@ export default async function StudentsPage({ searchParams }: PageProps<"/admin/s
   };
   const classes = count(upcoming);
   const courses = count(enrollments);
-  const joined = new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric" });
+  const joined = new Intl.DateTimeFormat("en-US", { day: "numeric", month: "short", year: "numeric" });
 
   return (
     <>

@@ -5,7 +5,7 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 export type RevenuePoint = { month: string; amount: number };
 
 export function RevenueChart({ data, currency }: { data: RevenuePoint[]; currency: string }) {
-  const fmt = (n: number) => `${currency} ${n.toLocaleString()}`;
+  const fmt = (n: number) => new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 0 }).format(n);
   return (
     <div role="img" aria-label={`Revenue by month: ${data.map((d) => `${d.month} ${fmt(d.amount)}`).join(", ")}`} className="h-64 w-full">
       <ResponsiveContainer width="100%" height="100%">
