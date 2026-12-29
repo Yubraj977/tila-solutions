@@ -26,7 +26,10 @@ export async function GET(request: NextRequest) {
     url.pathname = isReset ? "/forgot-password" : "/login";
     url.searchParams.set("error", isReset ? "reset" : "confirm");
   } else {
-    url.pathname = next;
+    // A recovery session always goes to the new-password form, even if the link lost its ?next.
+    const { data } = await supabase.auth.getClaims();
+    const amr = (data?.claims.amr ?? []) as { method?: string }[];
+    url.pathname = type === "recovery" || amr.some((a) => a.method === "recovery") ? "/reset-password" : next;
   }
   return NextResponse.redirect(url);
 }

@@ -1,11 +1,22 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { siteUrl } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
 
 export type AuthState = { error?: string; message?: string; unconfirmedEmail?: string };
 
+
+// Emailed links must come back to the host the form was sent from: the PKCE verifier cookie lives there.
+async function linkBase() {
+  const origin = (await headers()).get("origin");
+  try {
+    const url = new URL(origin ?? "");
+    if (url.protocol === "http:" || url.protocol === "https:") return url.origin;
+  } catch {}
+  return siteUrl();
+}
 
 function safeNext(value: FormDataEntryValue | null) {
   const next = typeof value === "string" ? value : "";
@@ -38,7 +49,8 @@ export async function signIn(_: AuthState, formData: FormData): Promise<AuthStat
         unconfirmedEmail: email,
       };
     }
-    return { error: "That email and password don’t match. Try again." };
+    if (error.code === "invalid_credentials") return { error: "That email and password don’t match. Try again." };
+    return { error: friendly(error.message) };
   }
   redirect(safeNext(formData.get("next")));
 }
@@ -51,7 +63,7 @@ export async function signUp(_: AuthState, formData: FormData): Promise<AuthStat
     password: String(formData.get("password")),
     options: {
       data: { full_name: String(formData.get("full_name") ?? "").trim() },
-      emailRedirectTo: `${siteUrl()}/auth/confirm?next=/dashboard`,
+      emailRedirectTo: `${await linkBase()}/auth/confirm?next=/dashboard`,
     },
   });
   if (error) return { error: friendly(error.message) };
@@ -70,7 +82,7 @@ export async function resendConfirmation(email: string): Promise<AuthState> {
   const { error } = await supabase.auth.resend({
     type: "signup",
     email,
-    options: { emailRedirectTo: `${siteUrl()}/auth/confirm?next=/dashboard` },
+    options: { emailRedirectTo: `${await linkBase()}/auth/confirm?next=/dashboard` },
   });
   if (error) return { error: friendly(error.message), unconfirmedEmail: email };
   return { message: `A new confirmation link is on its way to ${email}.`, unconfirmedEmail: email };
@@ -80,7 +92,7 @@ export async function requestPasswordReset(_: AuthState, formData: FormData): Pr
   const email = String(formData.get("email")).trim();
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${siteUrl()}/auth/confirm?next=/reset-password`,
+    redirectTo: `${await linkBase()}/auth/confirm?next=/reset-password`,
   });
   if (error) return { error: friendly(error.message) };
   // Same answer whether or not the account exists, so emails can't be probed.

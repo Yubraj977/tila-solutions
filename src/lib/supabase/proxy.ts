@@ -4,6 +4,13 @@ import { NextResponse, type NextRequest } from "next/server";
 const PROTECTED = ["/dashboard", "/admin", "/student", "/account"];
 
 export async function updateSession(request: NextRequest) {
+  // Supabase falls back to the Site URL (/?code=…) when a link's redirect isn't on its allow list.
+  if (request.nextUrl.pathname === "/" && request.nextUrl.searchParams.has("code")) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/auth/confirm";
+    return NextResponse.redirect(url);
+  }
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(
