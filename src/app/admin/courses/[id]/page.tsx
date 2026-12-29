@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -10,6 +11,7 @@ import { formatSize, type Course, type Lesson, type Material } from "@/lib/cours
 import { createClient } from "@/lib/supabase/server";
 
 export const instant = false;
+export const metadata: Metadata = { title: "Edit course" };
 
 export default async function AdminCoursePage({ params }: PageProps<"/admin/courses/[id]">) {
   await connection();
@@ -54,36 +56,47 @@ export default async function AdminCoursePage({ params }: PageProps<"/admin/cour
         {lessons?.length ? (
           <ol className="ruled mt-6">
             {lessons.map((l, i) => (
-              <li key={l.id} className="grid gap-2 py-4 sm:grid-cols-[3rem_minmax(0,1fr)_auto] sm:items-center">
-                <span className="num font-display text-lg text-muted">{l.position}</span>
-                <span>
-                  <span className="text-ink">{l.title}</span>
-                  <span className="block text-sm text-muted">
-                    {[l.video_url && "Video", l.body && "Notes"].filter(Boolean).join(" and ") || "No content yet"}
+              <li key={l.id} className="py-4">
+                <div className="grid gap-2 sm:grid-cols-[3rem_minmax(0,1fr)_auto] sm:items-center">
+                  <span className="num font-display text-lg text-muted">{l.position}</span>
+                  <span>
+                    <span className="text-ink">{l.title}</span>
+                    <span className="block text-sm text-muted">
+                      {[l.video_url && "Video", l.body && "Notes"].filter(Boolean).join(" and ") || "No content yet"}
+                    </span>
                   </span>
-                </span>
-                <span className="flex gap-4 text-sm">
-                  {(["up", "down"] as const).map((dir) => (
-                    <form key={dir} action={moveLesson}>
+                  <span className="flex gap-4 text-sm">
+                    {(["up", "down"] as const).map((dir) => (
+                      <form key={dir} action={moveLesson}>
+                        <input type="hidden" name="id" value={l.id} />
+                        <input type="hidden" name="course_id" value={id} />
+                        <input type="hidden" name="dir" value={dir} />
+                        <button
+                          className="link disabled:opacity-40 disabled:no-underline"
+                          disabled={dir === "up" ? i === 0 : i === lessons.length - 1}
+                        >
+                          {dir === "up" ? "Move up" : "Move down"}
+                        </button>
+                      </form>
+                    ))}
+                    <ConfirmForm action={deleteLesson} message={`Remove the lesson “${l.title}”? This can’t be undone.`}>
                       <input type="hidden" name="id" value={l.id} />
                       <input type="hidden" name="course_id" value={id} />
-                      <input type="hidden" name="dir" value={dir} />
-                      <button
-                        className="link disabled:opacity-40 disabled:no-underline"
-                        disabled={dir === "up" ? i === 0 : i === lessons.length - 1}
-                      >
-                        {dir === "up" ? "Move up" : "Move down"}
+                      <button className="link" aria-label={`Remove lesson ${l.title}`}>
+                        Remove
                       </button>
-                    </form>
-                  ))}
-                  <ConfirmForm action={deleteLesson} message={`Remove the lesson “${l.title}”? This can’t be undone.`}>
-                    <input type="hidden" name="id" value={l.id} />
-                    <input type="hidden" name="course_id" value={id} />
-                    <button className="link" aria-label={`Remove lesson ${l.title}`}>
-                      Remove
-                    </button>
-                  </ConfirmForm>
-                </span>
+                    </ConfirmForm>
+                  </span>
+                </div>
+                <details className="group mt-2 sm:ml-12">
+                  <summary className="link w-fit cursor-pointer list-none text-sm [&::-webkit-details-marker]:hidden">
+                    <span className="group-open:hidden">Edit lesson</span>
+                    <span className="hidden group-open:inline">Close</span>
+                  </summary>
+                  <div className="mt-4 max-w-2xl">
+                    <LessonForm courseId={id} lesson={l} />
+                  </div>
+                </details>
               </li>
             ))}
           </ol>

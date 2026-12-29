@@ -11,7 +11,7 @@ export function NavLinks({ items }: { items: { href: string; label: string }[] }
     .sort((a, b) => b.href.length - a.href.length)[0]?.href;
 
   return (
-    <nav aria-label="Main" className="flex flex-1 gap-5 overflow-x-auto text-sm text-ink-muted">
+    <nav aria-label="Main" className="order-last -mx-4 flex w-[calc(100%+2rem)] gap-5 overflow-x-auto px-4 pt-1 text-sm text-ink-muted md:order-none md:mx-0 md:w-auto md:flex-1 md:px-0 md:pt-0">
       {items.map((item) => (
         <Link
           key={item.href}

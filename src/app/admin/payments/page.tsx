@@ -1,9 +1,11 @@
+import type { Metadata } from "next";
 import { connection } from "next/server";
 import { requireProfile } from "@/lib/auth";
 import { formatAmount, formatDate, ORDER_STATUS_LABEL, type Order } from "@/lib/orders";
 import { createClient } from "@/lib/supabase/server";
 
 export const instant = false;
+export const metadata: Metadata = { title: "Payments" };
 
 type Row = Order & { courses: { title: string } | null; profiles: { full_name: string | null } | null };
 

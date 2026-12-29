@@ -83,7 +83,7 @@ export default function Home() {
             <p className="mt-6 text-ink-2">
               Pick a day, choose one-to-one or a group, and you will get the video link by email.
             </p>
-            <Link href="/login?next=/student/book" className="btn mt-10">
+            <Link href="/login?next=/student/book" className="btn btn-solid mt-10">
               Book a class
             </Link>
           </div>

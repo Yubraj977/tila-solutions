@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
@@ -8,6 +9,7 @@ import { stripe } from "@/lib/stripe";
 import { createClient } from "@/lib/supabase/server";
 
 export const instant = false;
+export const metadata: Metadata = { title: "Buy a course" };
 
 const ERRORS: Record<string, string> = {
   card: "We couldn’t open the payment page. Please try again.",
@@ -49,7 +51,7 @@ export default async function BuyCoursePage({ params, searchParams }: PageProps<
         {stripe ? (
           <form action={payWithCard} className="mt-6">
             <input type="hidden" name="course_id" value={id} />
-            <button className="btn w-full">Pay {formatPrice(course)}</button>
+            <button className="btn btn-solid w-full">Pay {formatPrice(course)}</button>
           </form>
         ) : (
           <p className="mt-6 text-sm text-muted">Card payments aren’t switched on yet. Please check back soon.</p>

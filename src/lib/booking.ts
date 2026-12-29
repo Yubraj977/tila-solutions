@@ -47,6 +47,12 @@ export const US_TIME_ZONES = [
   ["Pacific/Honolulu", "Hawaii (Honolulu)"],
 ] as const;
 
+/** "Eastern time" for a US zone; the raw name otherwise. */
+export function timeZoneLabel(tz: string) {
+  const label = US_TIME_ZONES.find(([z]) => z === tz)?.[1];
+  return label ? `${label.split(" (")[0].replace(", no daylight saving", "")} time` : tz.replace(/_/g, " ");
+}
+
 export function dayKey(date: Date, timeZone: string) {
   return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
 }

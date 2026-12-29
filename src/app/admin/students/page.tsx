@@ -1,9 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
 export const instant = false;
+export const metadata: Metadata = { title: "Students" };
 
 type StudentRow = {
   id: string;

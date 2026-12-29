@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -8,6 +9,7 @@ import { embedUrl, formatSize, type Course, type Lesson, type Material } from "@
 import { createClient } from "@/lib/supabase/server";
 
 export const instant = false;
+export const metadata: Metadata = { title: "Course" };
 
 export default async function StudentCoursePage({ params, searchParams }: PageProps<"/student/courses/[id]">) {
   await connection();
@@ -62,7 +64,7 @@ export default async function StudentCoursePage({ params, searchParams }: PagePr
       {total > 0 && (
         <div className="mt-4 max-w-sm">
           <p className="text-sm text-muted">
-            {doneCount === total ? "All lessons done. Well done!" : `${doneCount} of ${total} lessons done`}
+            {doneCount === total ? "All lessons done. Well done!" : `${doneCount} of ${total} ${total === 1 ? "lesson" : "lessons"} done`}
           </p>
           <div
             role="progressbar"
@@ -139,7 +141,7 @@ export default async function StudentCoursePage({ params, searchParams }: PagePr
                     <button className="link text-sm">Mark as not done</button>
                   </>
                 ) : (
-                  <button className="btn min-h-11">{nextLesson ? "Mark as done, next lesson" : "Mark as done"}</button>
+                  <button className="btn btn-solid min-h-11">{nextLesson ? "Mark as done, next lesson" : "Mark as done"}</button>
                 )}
               </form>
             </>

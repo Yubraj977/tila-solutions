@@ -17,7 +17,7 @@ export function ResetForm() {
         <input name="confirm" type="password" required minLength={8} autoComplete="new-password" className={field} />
       </label>
       <div aria-live="polite">{state.error && <p className="text-sm text-danger">{state.error}</p>}</div>
-      <button disabled={pending} className="btn w-full">
+      <button disabled={pending} className="btn btn-solid w-full">
         {pending ? "Saving…" : "Save new password"}
       </button>
     </form>

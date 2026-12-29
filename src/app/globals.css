@@ -63,6 +63,15 @@
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;
   }
+  /* The one main action on a screen: filled ink. */
+  .btn-solid {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .btn-solid:hover {
+    background: var(--color-ink-2);
+    border-color: var(--color-ink-2);
+  }
 
   /* Lesson notes written in Markdown */
   .lesson-body > * + * {

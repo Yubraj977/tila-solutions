@@ -71,7 +71,7 @@ export function LoginForm({ next, initialMode = "signin" }: { next?: string; ini
         )}
       </div>
 
-      <button type="submit" disabled={pending} className="btn w-full">
+      <button type="submit" disabled={pending} className="btn btn-solid w-full">
         {pending ? "One moment…" : mode === "signin" ? "Sign in" : "Create account"}
       </button>
 

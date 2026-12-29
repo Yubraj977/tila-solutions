@@ -41,7 +41,7 @@ export function SettingsForm({ settings }: { settings: TeacherSettings }) {
         <input name="booking_window_days" type="number" min={1} max={90} defaultValue={settings.booking_window_days} className={field} />
       </label>
       <div className="flex items-center gap-4 sm:col-span-2">
-        <button disabled={pending} className="btn">{pending ? "Saving…" : "Save settings"}</button>
+        <button disabled={pending} className="btn btn-solid">{pending ? "Saving…" : "Save settings"}</button>
         <Status state={state} />
       </div>
     </form>
@@ -98,7 +98,7 @@ export function RuleForm() {
         </div>
       )}
       <div className="flex items-center gap-4">
-        <button disabled={pending} className="btn">{pending ? "Adding…" : "Add hours"}</button>
+        <button disabled={pending} className="btn btn-solid">{pending ? "Adding…" : "Add hours"}</button>
         <Status state={state} />
       </div>
     </form>

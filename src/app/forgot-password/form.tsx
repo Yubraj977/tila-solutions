@@ -26,7 +26,7 @@ export function ForgotForm() {
           />
         </label>
         <div aria-live="polite">{codeState.error && <p className="text-sm text-danger">{codeState.error}</p>}</div>
-        <button disabled={checking} className="btn w-full">
+        <button disabled={checking} className="btn btn-solid w-full">
           {checking ? "Checking…" : "Continue"}
         </button>
         <p className="text-center text-sm text-muted">
@@ -46,7 +46,7 @@ export function ForgotForm() {
         {state.error && <p className="text-sm text-danger">{state.error}</p>}
         {state.message && <p className="text-sm text-ink">{state.message}</p>}
       </div>
-      <button disabled={pending} className="btn w-full">
+      <button disabled={pending} className="btn btn-solid w-full">
         {pending ? "Sending…" : "Send reset code"}
       </button>
     </form>

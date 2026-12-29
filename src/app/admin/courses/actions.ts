@@ -89,6 +89,26 @@ export async function addLesson(_: FormState, formData: FormData): Promise<FormS
   return { ok: "Lesson added." };
 }
 
+export async function updateLesson(_: FormState, formData: FormData): Promise<FormState> {
+  const supabase = await adminClient();
+  const courseId = String(formData.get("course_id"));
+  const video = String(formData.get("video_url") ?? "").trim();
+  if (video && !video.startsWith("https://")) return { error: "The video link should start with https://" };
+
+  const { error } = await supabase
+    .from("lessons")
+    .update({
+      title: String(formData.get("title") ?? "").trim(),
+      body: String(formData.get("body") ?? "").trim() || null,
+      video_url: video || null,
+    })
+    .eq("id", String(formData.get("id")))
+    .eq("course_id", courseId);
+  if (error) return { error: error.message.includes("check") ? "Give the lesson a title." : error.message };
+  revalidatePath(`/admin/courses/${courseId}`);
+  return { ok: "Saved." };
+}
+
 export async function deleteLesson(formData: FormData) {
   const supabase = await adminClient();
   await supabase.from("lessons").delete().eq("id", String(formData.get("id")));

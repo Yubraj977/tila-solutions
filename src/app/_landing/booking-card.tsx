@@ -81,7 +81,7 @@ export function BookingCard() {
         </div>
       </fieldset>
 
-      <button type="submit" className="btn mt-8 w-full">
+      <button type="submit" className="btn btn-solid mt-8 w-full">
         See open times
       </button>
     </form>

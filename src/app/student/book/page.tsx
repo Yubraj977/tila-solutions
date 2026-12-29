@@ -1,10 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { SlotPicker } from "./slot-picker";
-import { addDays, dayKey, formatDayKey, isClassKind, KIND_LABEL, type ClassKind, type Slot, type TeacherSettings } from "@/lib/booking";
+import { addDays, dayKey, formatDayKey, isClassKind, KIND_LABEL, type ClassKind, type Slot, type TeacherSettings, timeZoneLabel } from "@/lib/booking";
 import { createClient } from "@/lib/supabase/server";
 
 export const instant = false;
+export const metadata: Metadata = { title: "Book a class" };
 
 export default async function BookPage({ searchParams }: PageProps<"/student/book">) {
   await connection();
@@ -46,7 +48,7 @@ export default async function BookPage({ searchParams }: PageProps<"/student/boo
   return (
     <>
       <h1 className="font-display text-4xl font-light text-ink">Book a class</h1>
-      <p className="mt-2 text-muted">Times are shown in Tila’s time zone ({tz.replace("_", " ")}).</p>
+      <p className="mt-2 text-muted">Times are shown in Tila’s time zone, {timeZoneLabel(tz)}.</p>
 
       <div className="mt-8 flex flex-wrap gap-2" role="group" aria-label="Kind of class">
         {(["all", "one_to_one", "group"] as const).map((k) => (

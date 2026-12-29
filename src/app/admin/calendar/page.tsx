@@ -1,10 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { requireProfile } from "@/lib/auth";
-import { addDays, dayKey, formatDayKey, formatTime, KIND_LABEL, type Booking, type Slot } from "@/lib/booking";
+import { addDays, dayKey, formatDayKey, formatTime, KIND_LABEL, type Booking, type Slot, timeZoneLabel } from "@/lib/booking";
 import { createClient } from "@/lib/supabase/server";
 
 export const instant = false;
+export const metadata: Metadata = { title: "Calendar" };
 
 type Row = Booking & { profiles: { full_name: string | null } | null };
 
@@ -105,7 +107,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/admin/c
         })}
       </div>
       <p className="mt-4 text-sm text-muted">
-        Times in {tz.replace("_", " ")}. Change your hours on the{" "}
+        Times in {timeZoneLabel(tz)}. Change your hours on the{" "}
         <Link href="/admin/schedule" className="link">
           schedule page
         </Link>

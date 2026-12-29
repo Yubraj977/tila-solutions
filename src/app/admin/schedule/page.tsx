@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { connection } from "next/server";
 import { adminCancelBooking, deleteRule, unblockDay } from "../actions";
 import { BlockDayForm, RuleForm, SettingsForm } from "./forms";
@@ -7,6 +8,7 @@ import { dayKey, formatDayKey, formatTime, KIND_LABEL, WEEKDAYS, type Booking, t
 import { createClient } from "@/lib/supabase/server";
 
 export const instant = false;
+export const metadata: Metadata = { title: "Schedule" };
 
 type Rule = {
   id: number;

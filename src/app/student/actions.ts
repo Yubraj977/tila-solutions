@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { formatDay, formatTime, isClassKind, KIND_LABEL, type Booking } from "@/lib/booking";
+import { formatDay, formatTime, isClassKind, KIND_LABEL, type Booking, timeZoneLabel } from "@/lib/booking";
 import { sendEmail } from "@/lib/email";
 import { createClient } from "@/lib/supabase/server";
 
@@ -52,7 +52,7 @@ async function emailBooking(booking: Booking) {
     [
       `Hi ${profile?.full_name?.split(" ")[0] ?? "there"},`,
       "",
-      `Your class with Tila is booked for ${when} (${tz} time).`,
+      `Your class with Tila is booked for ${when} (${timeZoneLabel(tz)}).`,
       booking.meeting_url ? `Join here: ${booking.meeting_url}` : "Tila will send the video link before the class.",
       "",
       `See or cancel your classes: ${process.env.NEXT_PUBLIC_SITE_URL}/student`,

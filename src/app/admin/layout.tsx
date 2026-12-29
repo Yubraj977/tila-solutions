@@ -5,7 +5,7 @@ import { requireProfile } from "@/lib/auth";
 
 
 // Per-user, auth-gated route: allowed to block on the session.
-export const metadata: Metadata = { title: "Teacher dashboard" };
+export const metadata: Metadata = { title: { default: "Teacher dashboard", template: "%s · Tila Solutions" } };
 
 export const instant = false;
 

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { connection } from "next/server";
 import { EmptyCard } from "@/components/app-shell";
 import { requireProfile } from "@/lib/auth";
@@ -5,6 +6,7 @@ import { formatAmount, formatDate, ORDER_STATUS_LABEL, type Order } from "@/lib/
 import { createClient } from "@/lib/supabase/server";
 
 export const instant = false;
+export const metadata: Metadata = { title: "Payments" };
 
 export default async function StudentPaymentsPage() {
   await connection();

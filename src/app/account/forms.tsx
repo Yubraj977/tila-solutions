@@ -26,7 +26,7 @@ export function ProfileForm({ fullName, phone, email }: { fullName: string; phon
       </label>
       <p className="text-sm text-muted sm:col-span-2">Signed in as {email}</p>
       <div className="flex items-center gap-4 sm:col-span-2">
-        <button disabled={pending} className="btn">{pending ? "Saving…" : "Save"}</button>
+        <button disabled={pending} className="btn btn-solid">{pending ? "Saving…" : "Save"}</button>
         <Status state={state} />
       </div>
     </form>

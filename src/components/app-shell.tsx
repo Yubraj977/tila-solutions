@@ -16,8 +16,8 @@ export function AppShell({
   return (
     <div className="flex flex-1 flex-col">
       <header className="border-b border-line bg-surface">
-        <div className="mx-auto flex max-w-6xl items-center gap-6 px-4 py-3">
-          <Link href="/" className="font-display text-xl">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-1 px-4 py-3">
+          <Link href="/" className="mr-auto font-display text-xl md:mr-0">
             Tila
           </Link>
           <NavLinks items={nav} />
@@ -34,11 +34,16 @@ export function AppShell({
   );
 }
 
-export function EmptyCard({ title, body }: { title: string; body: string }) {
+export function EmptyCard({ title, body, action }: { title: string; body: string; action?: { href: string; label: string } }) {
   return (
-    <div className="stock p-6">
-      <h2 className="font-medium">{title}</h2>
-      <p className="mt-1 text-sm text-ink-muted">{body}</p>
+    <div className="stock p-8">
+      <h2 className="font-display text-xl font-normal text-ink">{title}</h2>
+      <p className="mt-2 text-sm text-ink-2">{body}</p>
+      {action && (
+        <Link href={action.href} className="btn btn-solid mt-6 min-h-11">
+          {action.label}
+        </Link>
+      )}
     </div>
   );
 }

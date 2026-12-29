@@ -1,7 +1,10 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 
 export async function createClient() {
+  // Supabase reads the clock (token expiry), so a page using it must render per request, never in the static shell.
+  await connection();
   const cookieStore = await cookies();
 
   return createServerClient(

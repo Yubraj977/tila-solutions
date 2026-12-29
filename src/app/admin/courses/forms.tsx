@@ -7,6 +7,7 @@ import {
   enrollStudent,
   recordMaterial,
   updateCourse,
+  updateLesson,
   type FormState,
 } from "./actions";
 import type { Course, Lesson } from "@/lib/courses";
@@ -29,7 +30,7 @@ export function NewCourseForm() {
         <span className="text-sm text-muted">Course title</span>
         <input name="title" required placeholder="e.g. Grade 10 science" className={field} />
       </label>
-      <button disabled={pending} className="btn">{pending ? "Creating…" : "Create course"}</button>
+      <button disabled={pending} className="btn btn-solid">{pending ? "Creating…" : "Create course"}</button>
       <Status state={state} />
     </form>
   );
@@ -62,43 +63,47 @@ export function CourseDetailsForm({ course }: { course: Course }) {
         <span className="text-ink">Published (students can see it)</span>
       </label>
       <div className="flex items-center gap-4 sm:col-span-2">
-        <button disabled={pending} className="btn">{pending ? "Saving…" : "Save course"}</button>
+        <button disabled={pending} className="btn btn-solid">{pending ? "Saving…" : "Save course"}</button>
         <Status state={state} />
       </div>
     </form>
   );
 }
 
-export function LessonForm({ courseId }: { courseId: string }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(addLesson, {});
+/** Adds a lesson, or edits one when `lesson` is given. */
+export function LessonForm({ courseId, lesson }: { courseId: string; lesson?: Lesson }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(lesson ? updateLesson : addLesson, {});
   const formRef = useRef<HTMLFormElement>(null);
   return (
     <form
       ref={formRef}
       action={async (fd) => {
         await action(fd);
-        formRef.current?.reset();
+        if (!lesson) formRef.current?.reset();
       }}
       className="space-y-5"
     >
       <input type="hidden" name="course_id" value={courseId} />
+      {lesson && <input type="hidden" name="id" value={lesson.id} />}
       <label className="block space-y-1.5">
         <span className="text-sm text-muted">Lesson title</span>
-        <input name="title" required className={field} />
+        <input name="title" required defaultValue={lesson?.title} className={field} />
       </label>
       <label className="block space-y-1.5">
         <span className="text-sm text-muted">Video link (YouTube or Vimeo, optional)</span>
-        <input name="video_url" type="url" placeholder="https://" className={field} />
+        <input name="video_url" type="url" placeholder="https://" defaultValue={lesson?.video_url ?? ""} className={field} />
       </label>
       <label className="block space-y-1.5">
         <span className="text-sm text-muted">Notes for this lesson (optional)</span>
-        <textarea name="body" rows={6} className={field} />
+        <textarea name="body" rows={6} defaultValue={lesson?.body ?? ""} className={field} />
         <span className="block text-xs text-muted">
           Formatting: <code># Heading</code>, <code>**bold**</code>, <code>- list item</code>, <code>[link](https://…)</code>
         </span>
       </label>
       <div className="flex items-center gap-4">
-        <button disabled={pending} className="btn">{pending ? "Adding…" : "Add lesson"}</button>
+        <button disabled={pending} className="btn btn-solid">
+          {lesson ? (pending ? "Saving…" : "Save lesson") : pending ? "Adding…" : "Add lesson"}
+        </button>
         <Status state={state} />
       </div>
     </form>

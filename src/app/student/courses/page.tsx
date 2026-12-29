@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { enrollFree } from "./actions";
@@ -6,6 +7,7 @@ import { formatPrice, type Course } from "@/lib/courses";
 import { createClient } from "@/lib/supabase/server";
 
 export const instant = false;
+export const metadata: Metadata = { title: "Courses" };
 
 export default async function StudentCoursesPage({ searchParams }: PageProps<"/student/courses">) {
   await connection();

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { CalendarDays, GraduationCap, ShoppingBag, Wallet, type LucideIcon } from "lucide-react";
 import { RevenueChart, type RevenuePoint } from "./revenue-chart";
@@ -9,6 +10,7 @@ import { formatMoney } from "@/lib/money";
 import { createClient } from "@/lib/supabase/server";
 
 export const instant = false;
+export const metadata: Metadata = { title: "Overview" };
 
 export default async function AdminHome() {
   await connection();
@@ -79,7 +81,7 @@ export default async function AdminHome() {
               ? "Add the hours you teach so students can book."
               : "Add your Zoom or Meet link so it goes out with every booking."}
           </p>
-          <Link href="/admin/schedule" className="btn mt-6">
+          <Link href="/admin/schedule" className="btn btn-solid mt-6">
             Open schedule
           </Link>
         </div>
