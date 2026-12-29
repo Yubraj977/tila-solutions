@@ -50,9 +50,8 @@ Thumbs.db
 !.vscode/settings.json
 *.swp
 
-# AI agent tooling (skills, settings): local only
-.claude/
-.agents/
+# Claude Code: personal settings only (skills in .claude/skills are committed)
+.claude/settings.local.json
 
 # Hallmark render screenshots
 .hallmark/shots/
