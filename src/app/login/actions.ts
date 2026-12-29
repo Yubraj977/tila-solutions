@@ -2,10 +2,12 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { sendEmail } from "@/lib/email";
 import { siteUrl } from "@/lib/site";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
-export type AuthState = { error?: string; message?: string; unconfirmedEmail?: string };
+export type AuthState = { error?: string; message?: string; unconfirmedEmail?: string; codeEmail?: string };
 
 
 // Emailed links must come back to the host the form was sent from: the PKCE verifier cookie lives there.
@@ -90,13 +92,47 @@ export async function resendConfirmation(email: string): Promise<AuthState> {
 
 export async function requestPasswordReset(_: AuthState, formData: FormData): Promise<AuthState> {
   const email = String(formData.get("email")).trim();
-  const supabase = await createClient();
-  const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${await linkBase()}/auth/confirm?next=/reset-password`,
-  });
-  if (error) return { error: friendly(error.message) };
   // Same answer whether or not the account exists, so emails can't be probed.
-  return { message: `If there’s an account for ${email}, a reset link is on its way.` };
+  const sent = { message: `If there’s an account for ${email}, we’ve emailed a code and a link.`, codeEmail: email };
+  const admin = createAdminClient();
+
+  if (!admin) {
+    // Fallback until SUPABASE_SECRET_KEY is set: Supabase's own email, link only.
+    const supabase = await createClient();
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${await linkBase()}/auth/confirm?next=/reset-password`,
+    });
+    if (error) return { error: friendly(error.message) };
+    return { message: `If there’s an account for ${email}, a reset link is on its way.` };
+  }
+
+  // Make the code ourselves and send it through Resend. The token_hash link works in any browser.
+  const { data, error } = await admin.auth.admin.generateLink({ type: "recovery", email });
+  if (error) {
+    if (error.status === 404 || error.code === "user_not_found") return sent;
+    return { error: friendly(error.message) };
+  }
+  const { email_otp, hashed_token } = data.properties;
+  const link = `${await linkBase()}/auth/confirm?token_hash=${hashed_token}&type=recovery&next=/reset-password`;
+  const ok = await sendEmail(
+    email,
+    `Your Tila reset code: ${email_otp}`,
+    `Someone asked to reset the password for your Tila account.\n\n` +
+      `Your code is ${email_otp}\n\n` +
+      `Type it on the reset page, or open this link:\n${link}\n\n` +
+      `The code and link expire in one hour. If this wasn’t you, ignore this email.`,
+  );
+  if (!ok) return { error: "We couldn’t send the email just now. Try again in a minute." };
+  return sent;
+}
+
+export async function verifyResetCode(_: AuthState, formData: FormData): Promise<AuthState> {
+  const email = String(formData.get("email")).trim();
+  const token = String(formData.get("code")).replace(/\s/g, "");
+  const supabase = await createClient();
+  const { error } = await supabase.auth.verifyOtp({ email, token, type: "recovery" });
+  if (error) return { error: "That code is wrong or has expired. Check the email or request a new one.", codeEmail: email };
+  redirect("/reset-password");
 }
 
 export async function updatePassword(_: AuthState, formData: FormData): Promise<AuthState> {

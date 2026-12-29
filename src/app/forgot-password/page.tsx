@@ -12,7 +12,7 @@ export default async function ForgotPasswordPage({ searchParams }: PageProps<"/f
           Tila
         </Link>
         <h1 className="mt-8 font-display text-3xl font-light">Reset your password</h1>
-        <p className="mt-2 text-muted">We’ll email you a link to choose a new one.</p>
+        <p className="mt-2 text-muted">We’ll email you a code and a link to choose a new one.</p>
         {error === "reset" && (
           <p className="mt-4 text-sm text-danger">That reset link has expired or was already used. Request a new one.</p>
         )}
