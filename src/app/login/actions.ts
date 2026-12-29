@@ -116,7 +116,7 @@ export async function requestPasswordReset(_: AuthState, formData: FormData): Pr
   const link = `${await linkBase()}/auth/confirm?token_hash=${hashed_token}&type=recovery&next=/reset-password`;
   const ok = await sendEmail(
     email,
-    `Your Tila reset code: ${email_otp}`,
+    "Your Tila password reset code",
     `Someone asked to reset the password for your Tila account.\n\n` +
       `Your code is ${email_otp}\n\n` +
       `Type it on the reset page, or open this link:\n${link}\n\n` +
