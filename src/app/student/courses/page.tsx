@@ -13,12 +13,15 @@ export default async function StudentCoursesPage({ searchParams }: PageProps<"/s
   const { error } = await searchParams;
   const supabase = await createClient();
 
-  const [{ data: courses }, { data: counts }, { data: mine }, { data: pendingOrders }] = await Promise.all([
+  const [{ data: courses }, { data: counts }, { data: mine }, { data: pendingOrders }, { data: progress }] = await Promise.all([
     supabase.from("courses").select("*").eq("published", true).order("created_at").returns<Course[]>(),
     supabase.rpc("course_lesson_counts"),
     supabase.from("enrollments").select("course_id").eq("student_id", profile.id),
     supabase.from("orders").select("course_id").eq("status", "pending"),
+    supabase.from("lesson_progress").select("course_id").eq("student_id", profile.id),
   ]);
+  const doneCount = new Map<string, number>();
+  for (const p of progress ?? []) doneCount.set(p.course_id, (doneCount.get(p.course_id) ?? 0) + 1);
   const awaiting = new Set((pendingOrders ?? []).map((o) => o.course_id));
   const lessonCount = new Map<string, number>(((counts ?? []) as { course_id: string; lessons: number }[]).map((c) => [c.course_id, c.lessons]));
   const enrolled = new Set((mine ?? []).map((e) => e.course_id));
@@ -40,7 +43,7 @@ export default async function StudentCoursesPage({ searchParams }: PageProps<"/s
                   <h2 className="font-display text-2xl font-normal text-ink">{c.title}</h2>
                   {c.summary && <p className="mt-1 max-w-2xl text-ink-2">{c.summary}</p>}
                   <p className="mt-2 text-sm text-muted">
-                    {lessonCount.get(c.id) ?? 0} {lessonCount.get(c.id) === 1 ? "lesson" : "lessons"}{isMine ? ", enrolled" : `, ${formatPrice(c)}`}
+                    {lessonCount.get(c.id) ?? 0} {lessonCount.get(c.id) === 1 ? "lesson" : "lessons"}{isMine ? `, ${doneCount.get(c.id) ?? 0} done` : `, ${formatPrice(c)}`}
                   </p>
                 </div>
                 {isMine ? (

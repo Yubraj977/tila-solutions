@@ -56,3 +56,21 @@ export async function payWithCard(formData: FormData) {
   if (!url) redirect(`/student/courses/${id}/buy?error=card`);
   redirect(url);
 }
+
+/** Ticks a lesson off, or un-ticks it. RLS only allows lessons of courses the student is enrolled in. */
+export async function toggleLessonDone(formData: FormData) {
+  const courseId = String(formData.get("course_id"));
+  const lessonId = String(formData.get("lesson_id"));
+  const next = formData.get("next_lesson_id");
+  const profile = await requireProfile("student");
+  const supabase = await createClient();
+  if (formData.get("done") === "1") {
+    await supabase.from("lesson_progress").delete().eq("student_id", profile.id).eq("lesson_id", lessonId);
+    redirect(`/student/courses/${courseId}?lesson=${lessonId}`);
+  }
+  await supabase
+    .from("lesson_progress")
+    .upsert({ student_id: profile.id, lesson_id: lessonId, course_id: courseId }, { ignoreDuplicates: true });
+  revalidatePath("/student/courses");
+  redirect(`/student/courses/${courseId}?lesson=${typeof next === "string" && next ? next : lessonId}`);
+}

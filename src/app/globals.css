@@ -64,6 +64,40 @@
     outline-offset: 2px;
   }
 
+  /* Lesson notes written in Markdown */
+  .lesson-body > * + * {
+    margin-top: 1em;
+  }
+  .lesson-body :is(h1, h2, h3) {
+    margin-top: 1.5em;
+    font-family: var(--font-display);
+    color: var(--color-ink);
+  }
+  .lesson-body h1 { font-size: 1.6rem; }
+  .lesson-body h2 { font-size: 1.35rem; }
+  .lesson-body h3 { font-size: 1.15rem; }
+  .lesson-body :is(ul, ol) { padding-left: 1.4em; }
+  .lesson-body ul { list-style: disc; }
+  .lesson-body ol { list-style: decimal; }
+  .lesson-body li + li { margin-top: 0.3em; }
+  .lesson-body strong { color: var(--color-ink); }
+  .lesson-body a {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent);
+    text-underline-offset: 0.2em;
+  }
+  .lesson-body blockquote {
+    border-left: 2px solid var(--color-rule);
+    padding-left: 1em;
+  }
+  .lesson-body code {
+    border-radius: 3px;
+    background: var(--color-paper-2);
+    padding: 0.1em 0.3em;
+    font-size: 0.92em;
+  }
+
   .link {
     color: var(--color-ink);
     text-decoration: underline;

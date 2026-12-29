@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import Markdown from "react-markdown";
+import { toggleLessonDone } from "../actions";
 import { requireProfile } from "@/lib/auth";
 import { embedUrl, formatSize, type Course, type Lesson, type Material } from "@/lib/courses";
 import { createClient } from "@/lib/supabase/server";
@@ -31,11 +33,17 @@ export default async function StudentCoursePage({ params, searchParams }: PagePr
     );
   }
 
-  const [{ data: lessons }, { data: materials }] = await Promise.all([
+  const [{ data: lessons }, { data: materials }, { data: progress }] = await Promise.all([
     supabase.from("lessons").select("*").eq("course_id", id).order("position").returns<Lesson[]>(),
     supabase.from("materials").select("*").eq("course_id", id).order("created_at").returns<Material[]>(),
+    supabase.from("lesson_progress").select("lesson_id").eq("course_id", id).eq("student_id", profile.id),
   ]);
-  const current = lessons?.find((l) => l.id === lessonParam) ?? lessons?.[0];
+  const done = new Set((progress ?? []).map((p) => p.lesson_id));
+  const total = lessons?.length ?? 0;
+  const doneCount = (lessons ?? []).filter((l) => done.has(l.id)).length;
+  const currentIndex = Math.max(0, lessons?.findIndex((l) => l.id === lessonParam) ?? 0);
+  const current = lessons?.[currentIndex];
+  const nextLesson = lessons?.[currentIndex + 1];
   const files = (materials ?? []).filter((m) => !m.lesson_id || m.lesson_id === current?.id);
 
   // Short-lived download links; the bucket is private.
@@ -51,6 +59,23 @@ export default async function StudentCoursePage({ params, searchParams }: PagePr
         All courses
       </Link>
       <h1 className="mt-4 font-display text-4xl font-light text-ink">{course.title}</h1>
+      {total > 0 && (
+        <div className="mt-4 max-w-sm">
+          <p className="text-sm text-muted">
+            {doneCount === total ? "All lessons done. Well done!" : `${doneCount} of ${total} lessons done`}
+          </p>
+          <div
+            role="progressbar"
+            aria-label="Course progress"
+            aria-valuemin={0}
+            aria-valuemax={total}
+            aria-valuenow={doneCount}
+            className="mt-2 h-1.5 overflow-hidden rounded-full bg-paper-3"
+          >
+            <div className="h-full bg-accent" style={{ width: `${(doneCount / total) * 100}%` }} />
+          </div>
+        </div>
+      )}
 
       <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
         <nav aria-label="Lessons">
@@ -65,6 +90,11 @@ export default async function StudentCoursePage({ params, searchParams }: PagePr
                   >
                     <span className="num w-6 font-display text-muted">{l.position}</span>
                     <span className="group-aria-[current=page]:underline group-aria-[current=page]:underline-offset-4">{l.title}</span>
+                    {done.has(l.id) && (
+                      <span className="ml-auto text-accent" aria-label="done">
+                        ✓
+                      </span>
+                    )}
                   </Link>
                 </li>
               ))}
@@ -93,7 +123,25 @@ export default async function StudentCoursePage({ params, searchParams }: PagePr
                   Watch the video
                 </a>
               ) : null}
-              {current.body && <div className="mt-6 max-w-[65ch] whitespace-pre-line text-ink-2">{current.body}</div>}
+              {current.body && (
+                <div className="lesson-body mt-6 max-w-[65ch] text-ink-2">
+                  <Markdown>{current.body}</Markdown>
+                </div>
+              )}
+              <form action={toggleLessonDone} className="mt-8 flex flex-wrap items-center gap-4">
+                <input type="hidden" name="course_id" value={id} />
+                <input type="hidden" name="lesson_id" value={current.id} />
+                <input type="hidden" name="next_lesson_id" value={nextLesson?.id ?? ""} />
+                {done.has(current.id) ? (
+                  <>
+                    <input type="hidden" name="done" value="1" />
+                    <span className="text-ink">✓ Done</span>
+                    <button className="link text-sm">Mark as not done</button>
+                  </>
+                ) : (
+                  <button className="btn min-h-11">{nextLesson ? "Mark as done, next lesson" : "Mark as done"}</button>
+                )}
+              </form>
             </>
           ) : null}
 

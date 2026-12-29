@@ -100,7 +100,10 @@ export function LessonForm({ courseId }: { courseId: string }) {
       </label>
       <label className="block space-y-1.5">
         <span className="text-sm text-muted">Notes for this lesson (optional)</span>
-        <textarea name="body" rows={4} className={field} />
+        <textarea name="body" rows={6} className={field} />
+        <span className="block text-xs text-muted">
+          Formatting: <code># Heading</code>, <code>**bold**</code>, <code>- list item</code>, <code>[link](https://…)</code>
+        </span>
       </label>
       <div className="flex items-center gap-4">
         <button disabled={pending} className="btn">{pending ? "Adding…" : "Add lesson"}</button>
