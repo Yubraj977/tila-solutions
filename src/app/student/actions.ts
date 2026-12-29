@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { formatDay, formatTime, isClassKind, KIND_LABEL, type Booking, timeZoneLabel } from "@/lib/booking";
 import { sendEmail } from "@/lib/email";
+import { siteUrl } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
 
 export type BookState = { error?: string };
@@ -55,7 +56,7 @@ async function emailBooking(booking: Booking) {
       `Your class with Tila is booked for ${when} (${timeZoneLabel(tz)}).`,
       booking.meeting_url ? `Join here: ${booking.meeting_url}` : "Tila will send the video link before the class.",
       "",
-      `See or cancel your classes: ${process.env.NEXT_PUBLIC_SITE_URL}/student`,
+      `See or cancel your classes: ${siteUrl()}/student`,
     ].join("\n"),
   );
 }

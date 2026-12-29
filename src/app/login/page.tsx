@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Sign in" };
@@ -18,6 +20,13 @@ const NOTICES: Record<string, { text: string; tone: "error" | "info" }> = {
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const { next, error, notice, mode } = await searchParams;
+  const nextPath = typeof next === "string" && next.startsWith("/") && !next.startsWith("//") ? next : undefined;
+
+  // Already signed in: go where they were headed instead of showing the form again.
+  if (!error) {
+    const { data } = await (await createClient()).auth.getClaims();
+    if (data?.claims) redirect(nextPath ?? "/dashboard");
+  }
   const banner = NOTICES[String(error ?? notice ?? "")];
 
   return (
@@ -33,7 +42,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         )}
         <div className="mt-8">
           <LoginForm
-            next={typeof next === "string" ? next : undefined}
+            next={nextPath}
             initialMode={mode === "signup" ? "signup" : "signin"}
           />
         </div>

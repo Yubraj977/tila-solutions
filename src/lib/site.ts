@@ -29,3 +29,6 @@ export async function requestBase(): Promise<string> {
 export function redirectToPath(path: string) {
   return new Response(null, { status: 303, headers: { Location: path } });
 }
+
+/** Where students write to Tila. Shown in the footer and the policies. */
+export const CONTACT_EMAIL = "hello@tila.solutions";

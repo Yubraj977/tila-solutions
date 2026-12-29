@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -46,6 +46,8 @@ export async function updateCourse(_: FormState, formData: FormData): Promise<Fo
     })
     .eq("id", id);
   if (error) return { error: error.message };
+  updateTag("catalog");
+  updateTag("catalog");
   revalidatePath(`/admin/courses/${id}`);
   revalidatePath("/admin/courses");
   return { ok: "Saved." };
@@ -59,6 +61,7 @@ export async function deleteCourse(formData: FormData) {
   const { count: orders } = await supabase.from("orders").select("id", { count: "exact", head: true }).eq("course_id", id);
   if (orders) {
     await supabase.from("courses").update({ published: false }).eq("id", id);
+    updateTag("catalog");
     revalidatePath("/admin/courses");
     redirect("/admin/courses?notice=unpublished");
   }
@@ -66,6 +69,7 @@ export async function deleteCourse(formData: FormData) {
   const { data: files } = await supabase.from("materials").select("file_path").eq("course_id", id);
   if (files?.length) await supabase.storage.from("materials").remove(files.map((f) => f.file_path));
   await supabase.from("courses").delete().eq("id", id);
+  updateTag("catalog");
   revalidatePath("/admin/courses");
   redirect("/admin/courses");
 }
@@ -85,6 +89,7 @@ export async function addLesson(_: FormState, formData: FormData): Promise<FormS
     video_url: video || null,
   });
   if (error) return { error: error.message.includes("check") ? "Give the lesson a title." : error.message };
+  updateTag("catalog");
   revalidatePath(`/admin/courses/${courseId}`);
   return { ok: "Lesson added." };
 }
@@ -105,6 +110,7 @@ export async function updateLesson(_: FormState, formData: FormData): Promise<Fo
     .eq("id", String(formData.get("id")))
     .eq("course_id", courseId);
   if (error) return { error: error.message.includes("check") ? "Give the lesson a title." : error.message };
+  updateTag("catalog");
   revalidatePath(`/admin/courses/${courseId}`);
   return { ok: "Saved." };
 }
@@ -112,6 +118,7 @@ export async function updateLesson(_: FormState, formData: FormData): Promise<Fo
 export async function deleteLesson(formData: FormData) {
   const supabase = await adminClient();
   await supabase.from("lessons").delete().eq("id", String(formData.get("id")));
+  updateTag("catalog");
   revalidatePath(`/admin/courses/${formData.get("course_id")}`);
 }
 
@@ -128,6 +135,7 @@ export async function moveLesson(formData: FormData) {
   if (i < 0 || j < 0 || j >= ids.length) return;
   [ids[i], ids[j]] = [ids[j], ids[i]];
   await Promise.all(ids.map((lessonId, idx) => supabase.from("lessons").update({ position: idx + 1 }).eq("id", lessonId)));
+  updateTag("catalog");
   revalidatePath(`/admin/courses/${courseId}`);
 }
 

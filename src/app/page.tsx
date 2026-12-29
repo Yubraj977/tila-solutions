@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { BookingCard } from "./_landing/booking-card";
 import { ClassSwitcher } from "./_landing/class-switcher";
+import { CourseShelf } from "./_landing/course-shelf";
+import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 
 const CLOSING_PHOTO =
   "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/Writing_in_a_notebook_with_a_feather_pen_while_enjoying_coffee_at_a_desk_surrounded_by_flowers.jpg/1280px-Writing_in_a_notebook_with_a_feather_pen_while_enjoying_coffee_at_a_desk_surrounded_by_flowers.jpg";
@@ -8,27 +10,7 @@ const CLOSING_PHOTO =
 export default function Home() {
   return (
     <>
-      <header className="wrap flex items-center gap-8 py-6">
-        <Link href="/" className="font-display text-3xl text-ink no-underline">
-          Tila
-        </Link>
-        <nav aria-label="Main" className="hidden flex-1 gap-6 text-sm text-ink-2 md:flex">
-          <a href="#classes" className="link no-underline hover:underline">
-            Classes
-          </a>
-          <a href="#online" className="link no-underline hover:underline">
-            How it works online
-          </a>
-        </nav>
-        <div className="ml-auto flex items-center gap-5">
-          <Link href="/login" className="link text-sm">
-            Sign in
-          </Link>
-          <Link href="/login?next=/student/book" className="btn hidden min-h-11 sm:inline-flex">
-            Book a class
-          </Link>
-        </div>
-      </header>
+      <SiteHeader />
 
       <main id="main">
         <section className="grain wrap grid items-center gap-12 py-[var(--section-gap-s)] lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
@@ -47,6 +29,8 @@ export default function Home() {
           <h2 className="text-ink">Three ways to learn</h2>
           <ClassSwitcher />
         </section>
+
+        <CourseShelf />
 
         <section id="online" className="bg-paper-2 py-[var(--section-gap)]">
           <div className="wrap grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
@@ -90,29 +74,20 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="border-t border-rule">
-        <div className="wrap py-16">
-          <p className="max-w-[24ch] font-display text-[length:var(--text-display-s)] font-light leading-[1.05] text-ink">
-            Learn with Tila.
+      <SiteFooter
+        credit={
+          <p>
+            Photograph:{" "}
+            <a
+              className="link"
+              href="https://commons.wikimedia.org/wiki/File:Writing_in_a_notebook_with_a_feather_pen_while_enjoying_coffee_at_a_desk_surrounded_by_flowers.jpg"
+            >
+              Shixart1985
+            </a>{" "}
+            (CC BY 2.0)
           </p>
-          <div className="mt-12 flex flex-wrap items-end justify-between gap-6 text-sm text-muted">
-            <nav aria-label="Footer" className="flex gap-6">
-              <a href="#classes" className="link">Classes</a>
-              <Link href="/login" className="link">Sign in</Link>
-            </nav>
-            <p>
-              Photograph:{" "}
-              <a
-                className="link"
-                href="https://commons.wikimedia.org/wiki/File:Writing_in_a_notebook_with_a_feather_pen_while_enjoying_coffee_at_a_desk_surrounded_by_flowers.jpg"
-              >
-                Shixart1985
-              </a>{" "}
-              (CC BY 2.0)
-            </p>
-          </div>
-        </div>
-      </footer>
+        }
+      />
     </>
   );
 }

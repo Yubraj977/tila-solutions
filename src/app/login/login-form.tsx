@@ -75,6 +75,20 @@ export function LoginForm({ next, initialMode = "signin" }: { next?: string; ini
         {pending ? "One moment…" : mode === "signin" ? "Sign in" : "Create account"}
       </button>
 
+      {mode === "signup" && (
+        <p className="text-center text-xs text-muted">
+          By creating an account you agree to the{" "}
+          <Link href="/terms" className="link">
+            terms
+          </Link>{" "}
+          and{" "}
+          <Link href="/privacy" className="link">
+            privacy policy
+          </Link>
+          .
+        </p>
+      )}
+
       <p className="text-center text-sm text-muted">
         {mode === "signin" ? "New here?" : "Already have an account?"}{" "}
         <button
